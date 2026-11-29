@@ -34,7 +34,7 @@ export function createQueue({ db, generator, settings, autostart = true }) {
   function getBatch(id) {
     const b = db.get('SELECT * FROM batches WHERE id = ?', id);
     if (!b) return null;
-    const jobs = db.all('SELECT id, seq, type, status, provider, labels, warnings, attempts, error, image_id, cost, started_at, finished_at FROM jobs WHERE batch_id = ? ORDER BY seq', id);
+    const jobs = db.all('SELECT id, seq, type, status, provider, labels, warnings, attempts, error, image_id, video_id, cost, started_at, finished_at FROM jobs WHERE batch_id = ? ORDER BY seq', id);
     const counts = Object.fromEntries(Object.values(STATUS).map((s) => [s, 0]));
     for (const j of jobs) counts[j.status]++;
     const finished = counts[STATUS.DONE] + counts[STATUS.ERROR] + counts[STATUS.CANCELED];
@@ -109,8 +109,8 @@ export function createQueue({ db, generator, settings, autostart = true }) {
 
     generator.run(job, { signal: ctrl.signal, attempt })
       .then((r) => {
-        db.update('jobs', job.id, { status: STATUS.DONE, image_id: r.imageIds[0] || null, cost: r.cost ?? null, warnings: r.warnings, finished_at: now() });
-        emit({ type: 'job', id: job.id, status: STATUS.DONE, imageIds: r.imageIds });
+        db.update('jobs', job.id, { status: STATUS.DONE, image_id: r.imageIds[0] || null, video_id: r.videoIds?.[0] || null, cost: r.cost ?? null, warnings: r.warnings, finished_at: now() });
+        emit({ type: 'job', id: job.id, status: STATUS.DONE, imageIds: r.imageIds, videoIds: r.videoIds || [] });
       })
       .catch((e) => {
         const canceled = ctrl.signal.aborted || e.code === 'canceled';

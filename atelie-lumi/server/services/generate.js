@@ -5,8 +5,9 @@ import { getProvider } from '../providers/index.js';
 import { estimateCost } from '../providers/pricing.js';
 import { buildGenerationPrompt, buildEditPrompt } from '../prompt/builder.js';
 import { maskToOpenAIAlpha, compositeWithMask, localUpscale } from './images.js';
+import { removeBackground } from './background.js';
 
-export function createGenerator({ db, store, settings }) {
+export function createGenerator({ db, store, settings, videos }) {
   /** Mescla modelo/ambiente salvos na biblioteca com o que veio no pedido. */
   function resolveParams(params) {
     const p = structuredClone(params);
@@ -46,7 +47,12 @@ export function createGenerator({ db, store, settings }) {
     };
   }
 
-  async function run(job, { signal, attempt = 1 } = {}) {
+  async function run(job, opts = {}) {
+    if (job.params?.type === 'video') return videos.run(job, opts);
+    return runImage(job, opts);
+  }
+
+  async function runImage(job, { signal, attempt = 1 } = {}) {
     const s = settings.get();
     const p = resolveParams(job.params);
     const prov = getProvider(p.provider || s.defaultProvider);
@@ -71,6 +77,19 @@ export function createGenerator({ db, store, settings }) {
         ...meta(job, p), provider: 'local', model: 'lanczos', kind: 'edicao', prompt: 'Ampliação local (Lanczos 2x)', cost: 0, warnings,
       });
       return { imageIds: [saved.id], cost: 0, warnings };
+    }
+
+    // Tirar fundo: local (grátis, sem IA) ou com IA da OpenAI
+    if (isEdit && p.tool === 'fundo') {
+      const o = p.toolOptions || {};
+      const method = o.method === 'ia' ? 'ia' : 'local';
+      const out = await removeBackground(source, { method, key: settings.getKey('openai'), model: s.defaultModel.openai, signal, background: o.background || 'transparente', shadow: !!o.shadow });
+      const usd = method === 'ia' ? 0.25 : 0;
+      const saved = await store.saveGenerated(out, {
+        ...meta(job, p), provider: method === 'ia' ? 'openai' : 'local', model: method === 'ia' ? s.defaultModel.openai : 'remocao-de-fundo', kind: 'edicao',
+        prompt: `Fundo removido (${method === 'ia' ? 'IA' : 'local'}) · fundo: ${o.background || 'transparente'}${o.shadow ? ' · com sombra' : ''}`, cost: usd, warnings,
+      });
+      return { imageIds: [saved.id], cost: usd, warnings };
     }
 
     let refs = built.refList;

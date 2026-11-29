@@ -2,7 +2,7 @@
 import { newId, now } from '../db.js';
 import { BUILTIN_ENVIRONMENTS } from '../prompt/environments.js';
 
-export const ITEM_TYPES = ['ambiente', 'modelo', 'produto', 'prompt', 'predefinicao'];
+export const ITEM_TYPES = ['ambiente', 'modelo', 'produto', 'prompt', 'predefinicao', 'campanha', 'texto'];
 
 export function createLibrary(db) {
   function list({ type, q, favorite, category } = {}) {

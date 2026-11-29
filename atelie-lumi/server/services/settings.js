@@ -14,7 +14,10 @@ export const DEFAULT_SETTINGS = {
   },
   defaultAspect: '9:16',
   defaultQuality: 'alta',
-  concurrency: { gemini: 3, openai: 2, flux: 3, mock: 4 },
+  concurrency: { gemini: 3, openai: 2, flux: 3, mock: 4, veo: 2, 'mock-video': 2 },
+  defaultVideoModel: 'veo-3.1-fast-generate-001',
+  textProvider: 'auto',
+  textModel: { gemini: 'gemini-2.5-flash', openai: 'gpt-4.1-mini' },
   maxAttempts: 3,
   // Filtros de segurança: usa o nível MAIS PERMISSIVO que cada provedor oferece oficialmente.
   // Os provedores continuam aplicando as próprias políticas de uso; o app não contorna isso.
@@ -22,6 +25,8 @@ export const DEFAULT_SETTINGS = {
   usdToBrl: 5.4,
   openaiInputFidelity: true,
 };
+
+export const KEY_PROVIDERS = ['gemini', 'openai', 'flux', 'vertex'];
 
 export function createSettings(db, cfg) {
   const secretFile = path.join(cfg.dataDir, '.secret');
@@ -66,7 +71,7 @@ export function createSettings(db, cfg) {
   }
   function keyStatus() {
     const out = {};
-    for (const p of ['gemini', 'openai', 'flux']) {
+    for (const p of KEY_PROVIDERS) {
       const k = getKey(p);
       out[p] = k ? { configured: true, masked: k.slice(0, 4) + '••••' + k.slice(-4), source: getRaw(`key:${p}`) ? 'app' : 'env' } : { configured: false };
     }

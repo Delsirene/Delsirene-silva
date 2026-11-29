@@ -36,7 +36,15 @@ CREATE TABLE IF NOT EXISTS jobs (
 );
 CREATE INDEX IF NOT EXISTS jobs_batch ON jobs(batch_id);
 CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status);
+CREATE TABLE IF NOT EXISTS videos (
+  id TEXT PRIMARY KEY, file TEXT, poster TEXT, source_image_id TEXT, folder_id TEXT, batch_id TEXT, job_id TEXT,
+  provider TEXT, model TEXT, prompt TEXT, params TEXT, labels TEXT, duration REAL, aspect TEXT,
+  review TEXT DEFAULT 'pendente', favorite INT DEFAULT 0, note TEXT, cost REAL, warnings TEXT, created_at TEXT
+);
+CREATE INDEX IF NOT EXISTS videos_batch ON videos(batch_id);
 `;
+// Migrações simples (colunas novas em bancos antigos)
+const MIGRATIONS = ['ALTER TABLE jobs ADD COLUMN video_id TEXT'];
 
 export const now = () => new Date().toISOString();
 export const newId = (p = '') => p + crypto.randomBytes(8).toString('hex');
@@ -59,6 +67,7 @@ export function openDb(dataDir) {
   const db = new DatabaseSync(path.join(dataDir, 'atelie.db'));
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
+  for (const m of MIGRATIONS) { try { db.exec(m); } catch { /* já aplicada */ } }
 
   const enc = (v) => (typeof v === 'boolean' ? (v ? 1 : 0) : (v && typeof v === 'object') ? JSON.stringify(v) : v);
 

@@ -157,6 +157,7 @@ export const EDIT_TOOLS = {
   anatomia: { label: 'Corrigir anatomia', text: (o) => `Fix anatomical errors naturally${o.instructions ? ` (${o.instructions})` : ' (hands, fingers, arms, legs, feet, neck proportions)'}. Keep the model, garment, pose, environment and lighting exactly the same.` },
   embalado: { label: 'Produto embalado', text: (o) => `Create a product photo of the exact same garment neatly folded ${o.packaging || 'inside an elegant pastel pink gift box with tissue paper'}, on a soft light surface with natural daylight, e-commerce style.` },
   video: { label: 'Preparar para vídeo', text: (o) => `Prepare this image as the first frame for an AI video: same model, same garment exactly, clean uncluttered composition in vertical 9:16, natural relaxed starting pose with space around the body for movement, no motion blur, consistent soft daylight.${o.instructions ? ` ${o.instructions}` : ''}` },
+  fundo: { label: 'Tirar fundo', text: () => 'Remove the background.' },
   livre: { label: 'Edição livre', text: (o) => o.instructions || 'Improve the photo naturally.' },
 };
 
