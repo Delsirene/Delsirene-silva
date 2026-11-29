@@ -1,0 +1,609 @@
+<title>Ateliê Lumi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, tender: a private fashion atelier for one person
+   IDEA a pastel photo-studio notebook: pick model, room and light, get the shot recipe
+   PICTURE the live "receita da foto" card: the finished prompt, large, updating as she chooses
+   COLOUR blush ground, plum ink, pink lead, lavender support, mint for done
+   TYPE Fraunces display + Quicksand text
+   LAYOUT laptop: controls left, sticky recipe right; phone: recipe band on top, controls below, tab bar at bottom */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF6F8,#1C1420);--card:light-dark(#FFFFFF,#281D2E);--soft:light-dark(#FDEAF1,#33243A);
+--ink:light-dark(#4E3A55,#F6E8F0);--mute:light-dark(#8C7894,#BCA8C4);--line:light-dark(#F2DCE6,#3E2E46);
+--pink:light-dark(#E07AA3,#F29BBE);--pink2:light-dark(#F6BFD3,#6B3C55);--lav:light-dark(#A68BD9,#C3AEF0);--lav2:light-dark(#E9E0FA,#352A4A);
+--mint:light-dark(#3E9A72,#7FD3AE);--mint2:light-dark(#E2F5EC,#1F3A2F);--warn:light-dark(#9A6022,#F2C38A);--warn2:light-dark(#FFF3E2,#3A2C1A);--err:light-dark(#C94C6C,#F28BA5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px}h3{font-size:17px;font-family:Quicksand,sans-serif;font-weight:700;letter-spacing:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:linear-gradient(120deg,light-dark(#FCE1EC,#3A2433),light-dark(#ECE3FB,#2C2440));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--card);color:var(--pink);font-size:24px;box-shadow:0 8px 20px -10px var(--pink)}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;padding:9px 14px;border-radius:999px;cursor:pointer}
+.tab[aria-current=true]{background:var(--card);color:var(--pink);box-shadow:0 6px 16px -10px var(--pink)}
+.tabbar{display:none}
+main{padding-block:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.sticky{position:sticky;top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.card>h3{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
+textarea{min-height:76px;resize:vertical}
+input[type=color]{width:48px;height:42px;padding:3px;flex:none}
+input[type=checkbox]{width:auto;accent-color:var(--pink)}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--pink);color:var(--pink)}
+.btn{border:0;font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px;cursor:pointer;background:var(--soft);color:var(--pink);min-height:42px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.main{background:linear-gradient(120deg,#EC8DB4,#B99BE8);color:#fff}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
+.btn.sm{padding:6px 11px;font-size:13px;min-height:34px}
+.btn.ok{background:var(--mint2);color:var(--mint)}.btn.no{background:light-dark(#FDE8EC,#3A1E28);color:var(--err)}
+.btn:disabled{opacity:.5;cursor:default}
+.recipe{background:linear-gradient(160deg,var(--card),var(--soft));border:1.5px solid var(--pink2);border-radius:26px;padding:20px}
+.recipe pre{white-space:pre-wrap;font:14px/1.55 Quicksand,sans-serif;background:var(--card);border-radius:16px;padding:14px;margin:12px 0;max-height:46vh;overflow:auto;border:1px solid var(--line)}
+.steps{margin:0;padding-left:20px;color:var(--mute);font-size:14px}.steps b{color:var(--ink)}
+.attach{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.attach span{background:var(--lav2);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.warn{background:var(--warn2);color:var(--warn);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:10px}
+.note{background:var(--lav2);border-radius:14px;padding:10px 12px;font-size:14px}
+.models{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.mc{flex:none;width:112px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:8px;font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;text-align:center}
+.mc i{display:block;width:44px;height:44px;margin:0 auto 6px;border-radius:50%;font-style:normal;font-size:22px;line-height:44px}
+.mc[aria-pressed=true]{border-color:var(--pink);background:var(--soft)}
+.env{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:18px;padding:10px;background:var(--card)}
+.sw{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font-size:26px}
+.env b{display:block;font-size:15px}.env small{color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lib .env{grid-template-columns:56px minmax(0,1fr)}.lib .sw{width:56px;height:56px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.list{display:flex;flex-direction:column;gap:10px}
+.pitem{border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card)}
+.pitem.done{opacity:.55}
+.pitem .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tag{font-size:12px;font-weight:700;background:var(--soft);color:var(--pink);border-radius:999px;padding:3px 9px}
+.pitem details pre{white-space:pre-wrap;font:13px/1.5 Quicksand,sans-serif;margin:8px 0 0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--soft);border:0;padding:0;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .b{position:absolute;top:6px;left:6px;font-size:12px;font-weight:700;background:var(--card);color:var(--ink);border-radius:999px;padding:2px 8px}
+.folders{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.pal{display:flex;flex-direction:column;gap:8px}
+.pc{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:8px;background:var(--card)}
+.pc i{width:52px;height:52px;border-radius:12px;border:1px solid var(--line)}
+.preview{width:100%;max-height:320px;object-fit:contain;border-radius:16px;background:var(--soft);display:block}
+.copybox{border:1.5px solid var(--line);border-radius:16px;padding:12px;background:var(--card);margin-bottom:10px}
+.copybox .h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700;font-size:14px;color:var(--mute)}
+.copybox div.t{white-space:pre-wrap;margin-top:4px}
+.overlay{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;width:min(900px,100%);max-height:calc(100svh - 32px);overflow:auto}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cmp figure{margin:0}.cmp img{width:100%;max-height:52vh;object-fit:contain;border-radius:14px;background:var(--soft)}
+.cmp figcaption{text-align:center;font-size:13px;font-weight:700;color:var(--mute);margin-top:4px}
+.score{font-family:Fraunces,serif;font-size:44px;color:var(--pink);line-height:1}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;white-space:nowrap}
+.mobcopy{display:none}
+@media(max-width:860px){.mobcopy{display:flex;gap:8px;position:fixed;left:0;right:0;z-index:35;bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 92%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(8px)}.mobcopy .btn{flex:1}body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:700px){.mobcopy{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.sticky{position:static}.recipe pre{max-height:240px}}
+@media(max-width:700px){.tabs{display:none}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around}
+.tabbar button{border:0;background:transparent;font:inherit;font-size:11px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:12px;flex:1}
+.tabbar button span{font-size:20px;line-height:1}
+.tabbar button[aria-current=true]{color:var(--pink);background:var(--soft)}
+.two{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:701px){body{padding-bottom:30px}#toast{bottom:28px}}
+@media(prefers-reduced-motion:no-preference){.recipe pre{transition:background .3s}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true">✿</div><div><h1>Ateliê Lumi</h1><p>Receitas de fotos de moda, prontas para o Gemini</p></div></div>
+  <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main class="wrap" id="app"></main>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="toast" hidden></div>
+<div id="layer"></div>
+
+<script>
+{
+const D = {"O":{"bodyType":[["magra","Magra","slim natural build"],["esguia","Esguia / alongada","slender, long-limbed build"],["atletica","Atlética","toned athletic build"],["media","Média","average natural build"],["curvilinea","Curvilínea","curvy hourglass figure"],["plus","Plus size","plus-size curvy figure, realistic proportions"],["mignon","Mignon","petite build"]],"height":[["baixa","Baixa (até 1,58 m)","petite height, around 1.55 m"],["media","Média (1,60–1,68 m)","average height, around 1.65 m"],["alta","Alta (1,70–1,78 m)","tall, around 1.75 m"],["muito_alta","Muito alta (1,80 m+)","very tall model height, around 1.80 m"]],"proportions":[["equilibradas","Equilibradas","balanced natural proportions"],["pernas_longas","Pernas longas","long legs"],["quadril_largo","Quadril largo","wider hips"],["busto_pequeno","Busto pequeno","small bust"],["busto_grande","Busto farto","fuller bust"],["cintura_fina","Cintura fina","defined narrow waist"]],"skinTone":[["muito_clara","Muito clara","very fair porcelain skin"],["clara","Clara","fair light skin"],["clara_quente","Clara dourada","light skin with warm golden undertone"],["morena_clara","Morena clara","light tan olive skin"],["morena","Morena","medium tan brown skin"],["parda","Parda / jambo","warm medium-deep brown skin"],["negra","Negra","deep brown skin"],["retinta","Retinta","very deep ebony skin"],["asiatica","Asiática clara","light East Asian skin tone"]],"hairColor":[["preto","Preto","black hair"],["castanho_escuro","Castanho escuro","dark brown hair"],["castanho","Castanho","brown hair"],["castanho_claro","Castanho claro","light brown hair"],["mel","Mel / iluminado","honey brown balayage hair"],["loiro","Loiro","natural blonde hair"],["loiro_platinado","Loiro platinado","platinum blonde hair"],["ruivo","Ruivo","natural red copper hair"],["rosa_pastel","Rosa pastel","pastel pink hair"]],"hairLength":[["curto","Curto / pixie","short pixie hair"],["chanel","Chanel","chin-length bob"],["ombro","Na altura do ombro","shoulder-length hair"],["medio","Médio","mid-back length hair"],["longo","Longo","long hair"],["muito_longo","Muito longo","very long waist-length hair"]],"hairStyle":[["liso","Liso solto","straight loose hair"],["ondulado","Ondulado natural","soft natural waves"],["cacheado","Cacheado","defined natural curls"],["crespo","Crespo / afro","natural afro-textured hair"],["coque","Coque despojado","messy low bun"],["rabo","Rabo de cavalo","sleek ponytail"],["tranca","Trança","loose braid"],["presilha","Meio preso com presilha","half-up hair with a claw clip"]],"makeup":[["nenhuma","Sem maquiagem","no makeup, bare natural skin"],["imperceptivel","Praticamente imperceptível","barely-there no-makeup makeup"],["leve","Leve / glow","light fresh dewy makeup with natural glow"],["rosada","Rosada delicada","soft rosy blush and tinted lip balm"],["marcante","Marcante","defined elegant makeup"]],"pose":[["em_pe_natural","Em pé natural","standing naturally, relaxed posture, weight on one leg"],["mao_cintura","Mão na cintura","standing with one hand resting on the waist"],["andando","Caminhando","mid-step walking naturally"],["sentada_cama","Sentada na cama","sitting casually on the edge of the bed"],["sentada_poltrona","Sentada na poltrona","sitting relaxed in an armchair"],["espelho","Selfie no espelho","taking a mirror selfie with a phone, phone partially covering nothing of the garment"],["ajeitando_roupa","Ajeitando a roupa","gently adjusting the garment with her hands"],["maos_cabelo","Mãos no cabelo","touching her hair softly"],["olhando_janela","Olhando pela janela","looking out the window, soft profile"],["encostada","Encostada na parede","leaning casually against the wall"],["girando","Girando (movimento)","twirling lightly, fabric in gentle motion"],["detalhe_maos","Detalhe das mãos no tecido","hands gliding over the fabric showing texture"]],"framing":[["pescoco","Do pescoço para baixo","framed from the neck down, face not visible, crop just below the chin line at the neck"],["queixo","Do queixo para baixo","framed from the chin down, only lips and chin visible at the top edge"],["corpo_inteiro","Corpo inteiro","full body shot from head to toe, feet visible"],["meio_corpo","Meio corpo","medium shot from the waist up"],["tres_quartos","Três quartos","three-quarter shot from head to knees"],["detalhe","Detalhe da peça","close-up detail shot of the garment fabric and finishing"]],"view":[["frente","Frente","front view facing the camera"],["costas","Costas","back view, model facing away from the camera showing the back of the garment"],["lateral","Lateral","side profile view showing the garment silhouette from the side"],["tres_quartos","3/4 (diagonal)","three-quarter angle view"]],"footwear":[["descalca","Descalça","barefoot"],["tenis_branco","Tênis branco","clean white sneakers"],["sandalia_rasteira","Rasteirinha","minimal flat sandals"],["sandalia_salto","Sandália de salto","delicate strappy heeled sandals"],["scarpin","Scarpin nude","nude pointed pumps"],["mule","Mule","elegant mules"],["bota","Bota cano curto","ankle boots"],["pantufa","Pantufa","soft fluffy slippers"],["mocassim","Mocassim","loafers"]],"accessories":[["nenhum","Nenhum","no accessories"],["brinco_perola","Brinco de pérola","small pearl earrings"],["colar_fino","Colar fino dourado","thin delicate gold necklace"],["bolsa_mao","Bolsa de mão","small structured handbag"],["bolsa_ombro","Bolsa de ombro","shoulder bag"],["oculos","Óculos de sol","sunglasses"],["relogio","Relógio delicado","delicate wristwatch"],["laco","Laço no cabelo","satin hair bow"],["anel","Anéis finos","thin stacked rings"],["xicara","Xícara de café","holding a ceramic coffee cup"]],"age":[["20s","25–29 anos","adult woman in her late twenties"],["30s","30–39 anos","adult woman in her thirties"],["40s","40–49 anos","adult woman in her forties"],["50s","50+ anos","elegant mature adult woman in her fifties"]]},"S":[["light_airy","Light & Airy (padrão)","light and airy photography, bright, clean and fresh"],["daylight","Luz do dia natural","natural daylight photography, true-to-life colors"],["pastel","Pastel suave","soft pastel photography, delicate muted pastel palette"],["iphone","Foto de iPhone casual","candid lifestyle photo shot on iPhone, authentic UGC feel"],["editorial","Editorial clean","clean minimal fashion editorial, refined composition"],["golden","Fim de tarde suave","soft late afternoon window light, gentle warmth but neutral white balance"],["catalogo","Catálogo e-commerce","professional e-commerce catalog photography, evenly lit, product-focused"]],"F":{"furniture":"Móveis","decor":"Decoração","curtains":"Cortinas","floor":"Piso","rug":"Tapete","lighting":"Iluminação","palette":"Paleta de cores"},"E":[["q_rosa_manha","quarto","Quarto rosa-bebê de manhã","bright feminine bedroom in the morning, large window with sheer white linen curtains, upholstered bed with white and blush pink bedding, light oak floor, soft pastel pink walls",{"lighting":"soft morning daylight through sheer curtains","palette":"white, blush pink, light oak"}],["q_bege_minimal","quarto","Quarto bege minimalista","minimalist Scandinavian bedroom, warm beige and off-white tones, low linen bed, boucle armchair, light wood floor, big window",{"palette":"beige, cream, off-white"}],["q_lavanda","quarto","Quarto lavanda delicado","delicate bedroom with soft lavender walls, white wainscoting, white bedding with lilac throw, floor-length sheer curtains, small vase of fresh flowers",{"palette":"lavender, white, lilac"}],["q_parisiense","quarto","Quarto parisiense","Parisian apartment bedroom, white walls with ornate moldings, herringbone wood floor, tall French windows, marble fireplace, gold mirror",{"floor":"herringbone oak parquet"}],["q_kawaii","quarto","Quarto kawaii fofo","cute kawaii bedroom, pastel pink and mint decor, plush toys on the bed, cloud-shaped mirror, fairy string lights off, bright daylight",{"decor":"plush toys, cloud mirror, pastel pillows"}],["q_branco_luxo","quarto","Quarto branco luxuoso","luxurious all-white bedroom, tufted headboard, crisp white bedding, cream rug, crystal pendant lamp, floor-to-ceiling window",{}],["q_boho","quarto","Quarto boho claro","light boho bedroom, rattan headboard, white linen bedding, pampas grass in a vase, jute rug, plants, sunlight",{}],["c_closet_rosa","closet","Closet rosa com espelho","elegant walk-in closet with blush pink cabinetry, glass doors, organized clothes on hangers, large full-length mirror, soft ceiling lights and daylight",{}],["c_closet_branco","closet","Closet branco iluminado","bright white walk-in closet, open shelves with folded clothes and bags, island with drawers, light wood floor, natural light",{}],["c_penteadeira","closet","Penteadeira com espelho","feminine vanity corner with round mirror, white vanity table, pastel accessories, velvet stool, window light",{}],["s_sala_clara","sala","Sala de estar clara","bright living room, cream boucle sofa, light oak coffee table, white walls, big windows with sheer curtains, minimal decor",{}],["s_sala_rosa","sala","Sala com sofá rosa","airy living room with dusty pink velvet sofa, marble side table, arched mirror, white walls, plants",{}],["s_varanda","sala","Varanda gourmet clara","bright apartment balcony with white rattan chairs, plants, light wood deck, city view softly blurred",{}],["s_escada","sala","Escada clara de casa","modern bright house staircase with light wood steps and white walls, daylight from a skylight",{}],["h_suite","hotel","Suíte de hotel 5 estrelas","five-star hotel suite, king bed with white linens, neutral beige palette, floor-to-ceiling windows, soft daylight, elegant lamps",{}],["h_lobby","hotel","Lobby de hotel boutique","boutique hotel lobby, marble floor, velvet armchairs in pastel tones, brass details, large plants",{}],["h_resort","hotel","Resort à beira-mar","luxury beach resort room with white curtains moving in the breeze, ocean view through open doors, white and sand tones",{}],["b_loja_rosa","boutique","Boutique rosa","chic fashion boutique with pastel pink walls, gold clothing racks, arched mirrors, terrazzo floor, bright even lighting",{}],["b_provador","boutique","Provador de loja","elegant boutique fitting room with velvet curtain in blush pink, large mirror, soft lighting, small pouf",{}],["b_showroom","boutique","Showroom minimalista","minimalist fashion showroom, white walls, concrete floor, few clothing racks, large windows",{}],["e_fundo_branco","estudio","Estúdio fundo branco","professional photo studio with seamless white backdrop, soft even diffused lighting, subtle floor shadow",{}],["e_fundo_rosa","estudio","Estúdio fundo rosa pastel","photo studio with seamless pastel pink backdrop, soft diffused light",{}],["e_fundo_bege","estudio","Estúdio fundo bege","photo studio with warm beige seamless paper backdrop, soft window-like key light",{}],["e_fundo_lavanda","estudio","Estúdio fundo lavanda","photo studio with soft lavender seamless backdrop, airy diffused light",{}],["e_cenario_arco","estudio","Cenário com arco","studio set with a pastel arch wall, white podium, dried flowers, soft light",{}],["x_jardim","externo","Jardim florido","lush garden with white and pink flowers, soft overcast daylight, gravel path",{}],["x_rua_europa","externo","Rua europeia","charming European street with cream buildings, flower boxes on windows, cobblestones, soft daylight",{}],["x_praia","externo","Praia ao amanhecer","calm beach at early morning, soft pastel sky, light sand, gentle waves",{}],["x_cafeteria","externo","Cafeteria charmosa","charming bright café with marble tables, pastel chairs, pastries display, big windows",{}],["x_campo","externo","Campo de lavanda","lavender field at soft daylight, gentle hills in the background",{}],["x_piscina","externo","Casa com piscina","modern white house with pool, sun loungers, palm shadows, bright daylight",{}],["bn_marmore","banheiro","Banheiro de mármore","bright bathroom with white marble, freestanding tub, round mirror, fluffy towels, window light",{}],["cz_clara","cozinha","Cozinha clara","bright modern kitchen, white cabinets, light wood countertop, fresh flowers, natural morning light",{}]],"C":{"quarto":"Quartos","closet":"Closets","sala":"Salas","hotel":"Hotéis","boutique":"Boutiques","estudio":"Estúdios","externo":"Externos","banheiro":"Banheiros","cozinha":"Cozinhas"},"X":{"base":[["quarto","bright bedroom"],["quarto","serene master bedroom"],["closet","walk-in closet"],["sala","airy living room"],["hotel","boutique hotel suite"],["boutique","chic fashion boutique"],["estudio","minimal photo studio set"],["sala","sunlit reading nook"],["quarto","loft bedroom"]],"style":["Scandinavian","Parisian","Japandi","modern coastal","soft modern minimalist","neoclassical","light boho","kawaii pastel","quiet luxury"],"palette":["blush pink and cream","lavender and white","beige and off-white","sage green and ivory","powder blue and white","peach and sand","butter yellow and white","mint and cream"],"furniture":["boucle armchair","upholstered headboard","rattan chair","velvet chaise longue","marble side table","arched full-length mirror","white vanity table","linen sofa","gold clothing rack"],"decor":["fresh peonies in a vase","pampas grass","stack of books","ceramic vases","framed abstract pastel art","small olive tree","satin pillows","candles"],"curtains":["sheer white linen curtains","floor-length cream curtains","pale pink voile curtains","no curtains, bare tall windows"],"floor":["light oak floor","herringbone parquet","white marble floor","pale terrazzo","whitewashed wood planks"],"rug":["cream wool rug","round shaggy white rug","jute rug","pastel abstract rug","no rug"],"lighting":["soft morning daylight through large windows","bright diffused overcast daylight","gentle afternoon window light","airy skylight daylight"]},"T":{"BASE_STYLE":"Ultra-realistic photograph that looks like a real photo taken with a high-end iPhone (main camera, natural processing). Light and airy photography, natural daylight photography, soft pastel photography. Soft diffused natural daylight coming in through windows, neutral and natural white balance, soft gentle shadows, elegant delicate pastel colors in the environment, natural photographic sharpness, true-to-life colors.","BASE_SKIN":"Natural skin texture with visible fine pores and a subtle natural glow; no makeup or barely-perceptible makeup unless specified.","BASE_FABRIC":"Realistic fabric texture with natural folds, weave and drape; authentic, sophisticated residential setting.","AVOID":"Avoid: plastic or waxy skin, airbrushed skin, oversaturated colors, yellow or orange color cast, dark or moody lighting, heavy filters, HDR look, 3D render or CGI look, doll-like face, excessive retouching, artificial features, distorted anatomy, extra or fused fingers, warped text, watermarks.","FIDELITY":"PRODUCT FIDELITY IS THE HIGHEST PRIORITY: reproduce the garment from the clothing reference image(s) EXACTLY — identical color, fabric, cut, length, fit, neckline, sleeves, straps, print/pattern scale and construction. Do NOT invent or add pockets, buttons, zippers, belt loops, seams, prints, logos, embroidery, ruffles or any detail not visible in the reference. Do not remove details that exist in the reference. Product colors must stay faithful to the reference regardless of photographic style or lighting."},"R":{"roupa":["Roupa (frente)","CLOTHING reference — front of the garment (the product to reproduce exactly)"],"roupa_costas":["Roupa (costas)","CLOTHING reference — back of the garment"],"roupa_lateral":["Roupa (lateral)","CLOTHING reference — side of the garment"],"roupa_detalhe":["Roupa (detalhe)","CLOTHING detail reference — fabric, print or finishing close-up"],"modelo":["Modelo","MODEL reference — use the same woman (face, body, skin tone, hair); ignore her clothes"],"ambiente":["Ambiente","ENVIRONMENT reference — recreate this room/setting and its mood; ignore any people in it"],"acessorios":["Acessórios","ACCESSORIES reference — include these exact accessories"],"calcados":["Calçados","FOOTWEAR reference — use these exact shoes"],"estilo":["Estilo fotográfico","PHOTOGRAPHIC STYLE reference — match only the lighting, color grading and mood, not the content"]},"N":[["Branco","#FFFFFF"],["Off-white","#F5F1E8"],["Creme","#F3E5C8"],["Bege","#D9C3A5"],["Nude","#E3BFA6"],["Areia","#CDB891"],["Caramelo","#B5703A"],["Marrom","#6B4226"],["Chocolate","#4A2C1D"],["Café","#3B2A22"],["Preto","#111111"],["Grafite","#3D3D3F"],["Cinza","#8E8E8E"],["Cinza claro","#C9C9C9"],["Mescla","#A9A9A9"],["Rosa bebê","#F6CFDA"],["Rosa claro","#F4B6C8"],["Rosa","#E98AAA"],["Rosa chiclete","#F25C9A"],["Pink","#E0218A"],["Rosé","#D8A1A6"],["Rosa antigo","#C28B93"],["Salmão","#F49B85"],["Pêssego","#F8C3A0"],["Coral","#F27A63"],["Vermelho","#C81E2B"],["Vinho","#6E1A2D"],["Marsala","#8B3A45"],["Terracota","#C0643F"],["Laranja","#F08A24"],["Mostarda","#D4A017"],["Amarelo","#F5D33C"],["Amarelo manteiga","#F7E7A1"],["Verde menta","#BFE6D2"],["Verde água","#8FD3C1"],["Verde sálvia","#A8B99A"],["Verde oliva","#6B7340"],["Verde militar","#4B5320"],["Verde","#3E9A5B"],["Verde esmeralda","#0F7A5A"],["Azul bebê","#BFD7EF"],["Azul serenity","#9CB6DD"],["Azul claro","#7FB2E5"],["Azul","#2F6DB5"],["Azul royal","#2442A8"],["Azul marinho","#1C2B4A"],["Jeans claro","#9DB4CC"],["Jeans","#4F6D8F"],["Lilás","#C8A2C8"],["Lavanda","#D9CCF0"],["Roxo","#6A3D9A"],["Uva","#5B2A55"],["Dourado","#C9A44C"],["Prata","#BFC2C7"]]};
+const TABS = [['criar','✨','Criar'],['lote','🎀','Produção'],['biblio','🌸','Biblioteca'],['galeria','🗂️','Galeria'],['textos','✍️','Textos'],['cores','🎨','Cores']];
+const BUILTIN_MODELS = [
+ ['b_ana','Ana · clara, cabelo castanho',{age:'20s',bodyType:'esguia',height:'alta',skinTone:'clara',hairColor:'castanho',hairLength:'longo',hairStyle:'ondulado',makeup:'imperceptivel'}],
+ ['b_bia','Bia · morena, cacheada',{age:'20s',bodyType:'media',height:'media',skinTone:'morena',hairColor:'castanho_escuro',hairLength:'medio',hairStyle:'cacheado',makeup:'leve'}],
+ ['b_carol','Carol · negra, curvilínea',{age:'30s',bodyType:'curvilinea',height:'media',skinTone:'negra',hairColor:'preto',hairLength:'ombro',hairStyle:'crespo',makeup:'leve'}],
+ ['b_duda','Duda · loira, mignon',{age:'20s',bodyType:'mignon',height:'baixa',skinTone:'clara_quente',hairColor:'loiro',hairLength:'chanel',hairStyle:'liso',makeup:'rosada'}],
+ ['b_elis','Elis · plus size',{age:'30s',bodyType:'plus',height:'media',skinTone:'parda',hairColor:'mel',hairLength:'longo',hairStyle:'ondulado',makeup:'imperceptivel'}]];
+const ENV_EMOJI = {quarto:'🛏️',closet:'👗',sala:'🛋️',hotel:'🏨',boutique:'🛍️',estudio:'📸',externo:'🌷',banheiro:'🛁',cozinha:'☕'};
+const PASTEL = ['#FCE1EC','#ECE3FB','#F6EBDD','#DDF1EA','#FDE7D6','#E4ECFA'];
+const ASPECTS = [['9:16','vertical 9:16 (Stories/TikTok)'],['4:5','vertical 4:5 (feed)'],['1:1','quadrado 1:1'],['16:9','horizontal 16:9']];
+const MODEL_FIELDS = [['bodyType','Tipo de corpo'],['height','Altura'],['skinTone','Tom de pele'],['age','Idade (sempre adulta)'],['hairColor','Cor do cabelo'],['hairLength','Comprimento'],['hairStyle','Estilo do cabelo'],['makeup','Maquiagem']];
+const LOCKS = [['roupa','Roupa idêntica'],['modelo','Mesma modelo'],['ambiente','Mesmo ambiente'],['iluminacao','Mesma luz']];
+const TONES = [['fofo','Fofo e acolhedor'],['elegante','Elegante'],['direto','Direto e vendedor'],['amiga','Papo de amiga']];
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const opt = (g, id) => D.O[g]?.find((x) => x[0] === id);
+const en = (g, id) => opt(g, id)?.[2];
+const lab = (g, id) => opt(g, id)?.[1] || id;
+const toastEl = $('#toast');
+let toastT;
+function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 2600); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copiado ✓'); } catch { toast('Não deu para copiar: segure o texto e copie'); } }
+const ls = { get(k, d) { try { const v = localStorage.getItem('lumi.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('lumi.' + k, JSON.stringify(v)); } catch {} } };
+
+// ---------- armazenamento: banco do app (se houver) ou só este aparelho ----------
+const store = { mode: 'local', db: null, base: '', cache: {} };
+const COLS = ['amb', 'mod', 'prm', 'pas', 'fot', 'cfg'];
+async function initStore() {
+  try {
+    const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+    if (db && user) {
+      const id = await user.id();
+      if (id) {
+        store.db = db; store.base = 'data/users/' + id + '/'; store.mode = 'db';
+        for (const c of COLS) {
+          const snap = await db.collection(store.base + c).get();
+          store.cache[c] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+        }
+        return;
+      }
+    }
+  } catch {}
+  for (const c of COLS) store.cache[c] = ls.get('col.' + c, {});
+}
+const all = (c) => Object.entries(store.cache[c] || {}).map(([id, v]) => ({ id, ...v }));
+async function put(c, id, obj) {
+  store.cache[c] = { ...(store.cache[c] || {}), [id]: obj };
+  if (store.mode === 'db') { try { await store.db.collection(store.base + c).doc(id).set(obj); } catch (e) { toast('Não salvou: ' + (e?.code || 'erro')); } }
+  else ls.set('col.' + c, store.cache[c]);
+}
+async function del(c, id) {
+  const next = { ...(store.cache[c] || {}) }; delete next[id]; store.cache[c] = next;
+  if (store.mode === 'db') { try { await store.db.collection(store.base + c).doc(id).delete(); } catch {} } else ls.set('col.' + c, next);
+}
+const favs = () => store.cache.cfg?.fav || { envs: [], mods: [] };
+async function toggleFav(kind, id) { const f = favs(); const a = new Set(f[kind] || []); a.has(id) ? a.delete(id) : a.add(id); await put('cfg', 'fav', { ...f, [kind]: [...a] }); }
+
+// ---------- biblioteca ----------
+const builtinEnvs = () => D.E.map(([id, cat, name, desc, custom]) => ({ id, cat, name, desc, custom: custom || {}, builtin: true }));
+const envs = () => [...all('amb').map((e) => ({ ...e, builtin: false })), ...builtinEnvs()];
+const models = () => [...all('mod').map((m) => ({ ...m, builtin: false })), ...BUILTIN_MODELS.map(([id, name, attrs]) => ({ id, name, attrs, builtin: true }))];
+function randomEnv(cat) {
+  const X = D.X, pick = (a) => a[Math.floor(Math.random() * a.length)];
+  let bases = X.base.filter(([c]) => !cat || c === cat); if (!bases.length) bases = X.base;
+  const [c, base] = pick(bases), style = pick(X.style);
+  return { id: 'novo_' + uid(), cat: c, name: 'Inédito · ' + style + ' (' + (D.C[c] || c).toLowerCase() + ')', desc: style + ' ' + base + ', authentic and sophisticated residential feel',
+    custom: { palette: pick(X.palette), furniture: pick(X.furniture), decor: pick(X.decor), curtains: pick(X.curtains), floor: pick(X.floor), rug: pick(X.rug), lighting: pick(X.lighting) } };
+}
+
+// ---------- montador de prompt (mesmas regras do app completo) ----------
+const DEF = { pedido: '', aspect: '9:16', anexos: ['roupa'], modelId: 'b_ana', m: { ...BUILTIN_MODELS[0][2], framing: 'corpo_inteiro', view: 'frente', pose: 'em_pe_natural', footwear: '', accessories: [] },
+  envId: 'q_rosa_manha', envCustom: null, estilo: 'light_airy', produto: { nome: '', cor: '', hex: '#F6BFD3', recolor: false, notas: '' }, locks: { roupa: true } };
+let S = { ...structuredClone(DEF), ...ls.get('estudio', {}) };
+const saveS = () => ls.set('estudio', S);
+function currentEnv(s = S) {
+  const e = s.envObj || envs().find((x) => x.id === s.envId);
+  if (!e) return null;
+  return { ...e, custom: { ...(e.custom || {}), ...(s.envCustom || {}) } };
+}
+function buildPrompt(s = S) {
+  const m = s.m || {}, out = [], warns = [];
+  const order = Object.keys(D.R).filter((k) => (s.anexos || []).includes(k));
+  const hasCloth = order.some((k) => k.startsWith('roupa'));
+  if (s.pedido) out.push('Scene request: ' + s.pedido);
+  if (order.length) out.push('Reference images attached (in this order): ' + order.map((k, i) => 'image ' + (i + 1) + ' = ' + D.R[k][1]).join('; ') + '.');
+  const parts = [en('age', m.age) || 'adult woman (25+ years old)'];
+  for (const k of ['bodyType', 'height']) if (en(k, m[k])) parts.push(en(k, m[k]));
+  (m.proportions || []).forEach((p) => en('proportions', p) && parts.push(en('proportions', p)));
+  if (en('skinTone', m.skinTone)) parts.push(en('skinTone', m.skinTone));
+  const hair = [en('hairLength', m.hairLength), en('hairColor', m.hairColor), en('hairStyle', m.hairStyle)].filter(Boolean);
+  if (hair.length) parts.push(hair.join(', '));
+  if (en('makeup', m.makeup)) parts.push(en('makeup', m.makeup));
+  if (m.extra) parts.push(m.extra);
+  out.push('Model: ' + parts.join(', ') + '. The model is always an adult woman.' + (order.includes('modelo') ? ' Keep the same face and body as the model reference.' : ''));
+  const p = s.produto || {}, wear = [];
+  if (p.nome || p.cor) {
+    wear.push('She is wearing the product' + (p.nome ? ' "' + p.nome + '"' : '') + (p.cor ? ' in the color ' + p.cor + (p.hex ? ' (' + p.hex + ')' : '') : '') + (hasCloth ? ', exactly as in the clothing reference' : '') + '.');
+    if (p.cor && hasCloth && p.recolor) wear.push('Change ONLY the garment color to ' + p.cor + (p.hex ? ' (' + p.hex + ')' : '') + ', keeping every other detail of the reference identical.');
+  } else if (hasCloth) wear.push('She is wearing the garment from the clothing reference, exactly as shown.');
+  if (p.notas) wear.push('Product notes: ' + p.notas + '.');
+  if (en('footwear', m.footwear)) wear.push('Footwear: ' + en('footwear', m.footwear) + '.');
+  const acc = (m.accessories || []).map((a) => en('accessories', a)).filter((a) => a && a !== 'no accessories');
+  if (acc.length) wear.push('Accessories: ' + acc.join(', ') + '.');
+  if (wear.length) out.push(wear.join(' '));
+  const shot = [en('framing', m.framing), en('view', m.view), en('pose', m.pose)].filter(Boolean);
+  if (shot.length) out.push('Shot: ' + shot.join(', ') + '.');
+  const e = currentEnv(s);
+  if (e) { const c = Object.keys(D.F).filter((k) => e.custom[k]).map((k) => k + ': ' + e.custom[k]); out.push('Setting: ' + (e.desc || e.name) + (c.length ? ' (' + c.join('; ') + ')' : '') + '.' + (order.includes('ambiente') ? ' Recreate the setting from the environment reference.' : '')); }
+  const st = D.S.find((x) => x[0] === s.estilo) || D.S[0];
+  out.push('Photographic style: ' + st[2] + '. ' + D.T.BASE_STYLE, D.T.BASE_SKIN, D.T.BASE_FABRIC);
+  if (hasCloth) out.push(D.T.FIDELITY);
+  const lk = { modelo: "the model's face, identity, body shape, skin tone and hair", roupa: 'the garment exactly (color, cut, fabric, every detail)', ambiente: 'the environment and background composition', iluminacao: 'the lighting direction and color temperature' };
+  const keep = Object.keys(lk).filter((k) => s.locks?.[k]).map((k) => lk[k]);
+  if (keep.length) out.push('KEEP UNCHANGED: ' + keep.join('; ') + '.');
+  out.push(D.T.AVOID);
+  out.push('Output: one photorealistic image, aspect ratio ' + s.aspect + (s.aspect === '16:9' ? ' horizontal' : s.aspect === '1:1' ? ' square' : ' vertical') + '.');
+  if (m.view === 'costas' && hasCloth && !order.includes('roupa_costas')) warns.push('Vista de costas sem a foto das costas da peça: a IA vai deduzir a parte de trás, e a fidelidade não é garantida. Anexe a foto das costas.');
+  if (m.view === 'lateral' && hasCloth && !order.includes('roupa_lateral') && !order.includes('roupa_costas')) warns.push('Vista lateral sem foto lateral ou das costas: os detalhes do lado podem ser deduzidos.');
+  if (!hasCloth) warns.push('Sem foto da roupa marcada: para a peça sair fiel, anexe a foto dela no Gemini e marque "Roupa (frente)".');
+  return { text: out.join('\n'), order, warns };
+}
+
+// ---------- componentes ----------
+const chips = (name, list, val, multi) => '<div class="row">' + list.map(([id, label]) => '<button class="chip" data-chip="' + name + '" data-v="' + esc(id) + '"' + (multi ? ' data-multi="1"' : '') + ' aria-pressed="' + (multi ? (val || []).includes(id) : val === id) + '">' + esc(label) + '</button>').join('') + '</div>';
+const sel = (name, g, val, empty = '— livre —') => '<select data-sel="' + name + '">' + (empty !== null ? '<option value="">' + empty + '</option>' : '') + D.O[g].map(([id, label]) => '<option value="' + esc(id) + '"' + (id === val ? ' selected' : '') + '>' + esc(label) + '</option>').join('') + '</select>';
+const envCard = (e, i, acts) => '<div class="env"><div class="sw" style="background:' + PASTEL[i % 6] + '">' + (ENV_EMOJI[e.cat] || '✿') + '</div><div><b>' + esc(e.name) + '</b><small>' + esc(D.C[e.cat] || '') + ' · ' + esc(e.desc) + '</small>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div></div>';
+
+let TAB = (location.hash || '').replace('#', '');
+if (!TABS.some((t) => t[0] === TAB)) TAB = 'criar';
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(([id, ic, l]) => '<button class="tab" data-tab="' + id + '" aria-current="' + (TAB === id) + '">' + ic + ' ' + l + '</button>').join('');
+  $('#tabbar').innerHTML = TABS.map(([id, ic, l]) => '<button data-tab="' + id + '" aria-current="' + (TAB === id) + '"><span>' + ic + '</span>' + l + '</button>').join('');
+}
+function go(t) { TAB = t; try { history.replaceState(null, '', '#' + t); } catch {} render(); window.scrollTo(0, 0); }
+
+// ---------- CRIAR ----------
+function viewCriar() {
+  const r = buildPrompt(), m = S.m, e = currentEnv();
+  const anexos = Object.entries(D.R).map(([k, [l]]) => [k, l]);
+  const recipe = '<div class="recipe" id="receita"><div class="row" style="justify-content:space-between"><h2>Receita da foto</h2><span class="tag">' + esc(S.aspect) + '</span></div>' +
+    (r.order.length ? '<div class="attach">' + r.order.map((k, i) => '<span>' + (i + 1) + '. ' + esc(D.R[k][0]) + '</span>').join('') + '</div>' : '') +
+    '<pre id="prompt">' + esc(r.text) + '</pre>' + r.warns.map((w) => '<div class="warn">⚠️ ' + esc(w) + '</div>').join('') +
+    '<div class="row" style="margin-top:12px"><button class="btn main" data-act="copiar">📋 Copiar receita</button><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir o Gemini ↗</a><button class="btn ghost" data-act="salvarPrompt">♡ Salvar</button></div>' +
+    '<ol class="steps" style="margin-top:12px"><li>No <b>Gemini</b>, toque em <b>+</b> e anexe as fotos <b>na ordem acima</b>.</li><li>Cole a receita e envie. Peça "mais uma versão" quantas vezes quiser.</li><li>Salve as fotos boas na aba <b>Galeria</b> para organizar e comparar com a peça.</li></ol></div>';
+  const ctrls =
+    '<div class="card"><h3>💭 O que você quer?</h3><textarea data-in="pedido" placeholder="Ex.: modelo sentada na beira da cama, mostrando o caimento do conjunto">' + esc(S.pedido) + '</textarea>' +
+    '<div class="lbl">Formato</div>' + chips('aspect', ASPECTS.map(([a, l]) => [a, a]), S.aspect) +
+    '<div class="lbl">Fotos que você vai anexar no Gemini</div>' + chips('anexos', anexos, S.anexos, true) + '</div>' +
+    '<div class="card"><h3>🎁 Produto</h3><div class="two"><label class="f">Nome da peça<input data-in="produto.nome" value="' + esc(S.produto.nome) + '" placeholder="Conjunto Lia"></label>' +
+    '<label class="f">Cor<span class="row" style="flex-wrap:nowrap"><input data-in="produto.cor" value="' + esc(S.produto.cor) + '" placeholder="rosa bebê"><input type="color" data-in="produto.hex" value="' + esc(S.produto.hex || '#F6BFD3') + '"></span></label></div>' +
+    '<label class="f" style="margin-top:10px">Detalhes reais da peça<input data-in="produto.notas" value="' + esc(S.produto.notas) + '" placeholder="tecido canelado, sem bolsos"></label>' +
+    '<label class="row" style="margin-top:10px;font-weight:600"><input type="checkbox" data-check="produto.recolor"' + (S.produto.recolor ? ' checked' : '') + '> Trocar a peça da foto para esta cor</label></div>' +
+    '<div class="card"><h3>💁‍♀️ Modelo</h3><div class="models">' + models().map((x) => '<button class="mc" data-model="' + esc(x.id) + '" aria-pressed="' + (S.modelId === x.id) + '"><i style="background:' + PASTEL[(x.name.length) % 6] + '">💁‍♀️</i>' + (favs().mods?.includes(x.id) ? '♥ ' : '') + esc(x.name) + '</button>').join('') + '</div>' +
+    '<details><summary class="lbl" style="cursor:pointer">Ajustar corpo, pele, cabelo e maquiagem</summary><div class="two">' + MODEL_FIELDS.map(([k, l]) => '<label class="f">' + l + sel('m.' + k, k, m[k]) + '</label>').join('') + '</div>' +
+    '<label class="f" style="margin-top:10px">Detalhes extras<input data-in="m.extra" value="' + esc(m.extra || '') + '" placeholder="sardas suaves, unhas nude"></label>' +
+    '<button class="btn sm" style="margin-top:10px" data-act="salvarModelo">♡ Salvar como modelo favorita</button></details></div>' +
+    '<div class="card"><h3>📐 Pose e enquadramento</h3><div class="lbl">Enquadramento</div>' + chips('m.framing', D.O.framing, m.framing) +
+    '<div class="lbl">Vista</div>' + chips('m.view', D.O.view, m.view) +
+    '<div class="two" style="margin-top:10px"><label class="f">Pose' + sel('m.pose', 'pose', m.pose) + '</label><label class="f">Calçados' + sel('m.footwear', 'footwear', m.footwear) + '</label></div>' +
+    '<div class="lbl">Acessórios</div>' + chips('m.accessories', D.O.accessories, m.accessories || [], true) + '</div>' +
+    '<div class="card"><h3>🛋️ Ambiente</h3>' + (e ? envCard(e, 0) : '<div class="note">Sem ambiente: a IA usa o seu pedido ou a foto do ambiente.</div>') +
+    '<div class="row" style="margin-top:10px"><button class="btn sm" data-tab="biblio">🌸 Escolher na biblioteca</button><button class="btn sm" data-act="inedito">✨ Ambiente inédito</button>' + (e ? '<button class="btn sm ghost" data-act="semAmbiente">Remover</button>' : '') + '</div>' +
+    (e ? '<details style="margin-top:8px"><summary class="lbl" style="cursor:pointer">Personalizar móveis, cortinas, piso, luz e cores</summary><div class="two">' + Object.entries(D.F).map(([k, l]) => '<label class="f">' + l + '<input data-env="' + k + '" value="' + esc(e.custom[k] || '') + '"></label>').join('') + '</div>' + (e.builtin || String(e.id).startsWith('novo_') || S.envCustom ? '<button class="btn sm" style="margin-top:10px" data-act="salvarAmbiente">♡ Salvar este ambiente</button>' : '') + '</details>' : '') + '</div>' +
+    '<div class="card"><h3>🎞️ Estilo e travas</h3><label class="f">Estilo fotográfico<select data-sel="estilo">' + D.S.map(([id, l]) => '<option value="' + id + '"' + (id === S.estilo ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></label>' +
+    '<div class="lbl">Manter igual</div>' + chips('locks', LOCKS, Object.keys(S.locks || {}).filter((k) => S.locks[k]), true) +
+    '<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="limpar">Recomeçar do zero</button></div></div>';
+  return '<div class="grid"><div>' + ctrls + '</div><div class="sticky">' + recipe + '</div></div><div class="mobcopy"><button class="btn main" data-act="copiar">📋 Copiar receita</button><button class="btn" data-act="verReceita">Ver receita ↓</button></div>';
+}
+
+// ---------- PRODUÇÃO ----------
+let P = { cores: [{ nome: '', hex: '#F6BFD3', foto: true }], envIds: [], modIds: [], views: ['frente'], poses: [], done: {}, ...ls.get('producao', {}) };
+const saveP = () => ls.set('producao', P);
+function combos() {
+  const cores = P.cores.filter((c) => c.nome.trim()); const cs = cores.length ? cores : [null];
+  const es = P.envIds.length ? P.envIds : [S.envId], ms = P.modIds.length ? P.modIds : [S.modelId];
+  const vs = P.views.length ? P.views : ['frente'], ps = P.poses.length ? P.poses : [S.m.pose || ''];
+  const out = [];
+  for (const c of cs) for (const ei of es) for (const mi of ms) for (const v of vs) for (const p of ps) {
+    const mo = models().find((x) => x.id === mi), en_ = envs().find((x) => x.id === ei);
+    const s = structuredClone(S); s.envId = ei; s.envObj = null; s.envCustom = null; s.modelId = mi;
+    s.m = { ...s.m, ...(mo?.attrs || {}), view: v, pose: p };
+    if (c) s.produto = { ...s.produto, cor: c.nome, hex: c.hex, recolor: !c.foto };
+    if (v === 'costas' && !s.anexos.includes('roupa_costas')) s.anexos = [...s.anexos];
+    const key = [c?.nome, ei, mi, v, p].join('|');
+    out.push({ key, s, tags: [c?.nome || 'cor da foto', en_?.name || '—', mo?.name?.split(' ·')[0] || '—', lab('view', v), p ? lab('pose', p) : 'pose livre'] });
+  }
+  return out;
+}
+function viewLote() {
+  const envList = envs(), modList = models();
+  const left = '<div class="card"><h3>🎁 Cores da peça</h3>' + P.cores.map((c, i) => '<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><input data-pcor="' + i + '" value="' + esc(c.nome) + '" placeholder="Nome da cor"><input type="color" data-phex="' + i + '" value="' + esc(c.hex) + '"><label class="row" style="flex:none;font-size:13px;font-weight:700;gap:4px"><input type="checkbox" data-pfoto="' + i + '"' + (c.foto ? ' checked' : '') + '>tenho foto</label><button class="btn sm ghost" data-delcor="' + i + '" aria-label="Remover cor">✕</button></div>').join('') +
+    '<button class="btn sm" data-act="addCor">+ cor</button><p class="lbl" style="font-weight:600">Sem "tenho foto", a receita pede para a IA recolorir a peça a partir da foto que você anexar.</p></div>' +
+    '<div class="card"><h3>🛋️ Ambientes</h3><select data-act-sel="addEnv"><option value="">+ adicionar ambiente…</option>' + envList.map((e) => '<option value="' + esc(e.id) + '">' + esc((favs().envs?.includes(e.id) ? '♥ ' : '') + e.name) + '</option>').join('') + '</select><div class="row" style="margin-top:8px">' + P.envIds.map((id) => '<button class="chip" aria-pressed="true" data-rmenv="' + esc(id) + '">' + esc(envList.find((e) => e.id === id)?.name || id) + ' ✕</button>').join('') + '</div></div>' +
+    '<div class="card"><h3>💁‍♀️ Modelos</h3>' + chips('pmods', modList.map((x) => [x.id, x.name.split(' ·')[0]]), P.modIds, true) + '</div>' +
+    '<div class="card"><h3>🔄 Vistas e poses</h3><div class="lbl">Vistas</div>' + chips('pviews', D.O.view, P.views, true) + '<div class="lbl">Poses (nenhuma = a do Criar)</div>' + chips('pposes', D.O.pose, P.poses, true) + '</div>';
+  return '<div class="grid"><div>' + left + '</div><div class="sticky" id="loteRight">' + loteRight() + '</div></div>';
+}
+function loteRight() {
+  const cs = combos(), feitos = cs.filter((c) => P.done[c.key]).length;
+  return '<div class="recipe"><div class="row" style="justify-content:space-between"><h2>' + cs.length + ' receitas</h2><span class="tag">' + feitos + ' feitas</span></div><p class="lbl" style="font-weight:600">Base: tudo o que está na aba Criar (fotos anexadas, formato, estilo, travas). Copie uma por vez e cole no Gemini.</p>' +
+    (cs.length > 60 ? '<div class="warn">São muitas combinações. Que tal reduzir para focar nas melhores?</div>' : '') +
+    '<div class="list">' + cs.slice(0, 120).map((c, i) => { const r = buildPrompt(c.s); return '<div class="pitem' + (P.done[c.key] ? ' done' : '') + '"><div class="tags">' + c.tags.map((t) => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' + r.warns.filter((w) => !w.startsWith('Sem foto')).map((w) => '<div class="warn">⚠️ ' + esc(w) + '</div>').join('') + '<div class="row"><button class="btn sm main" data-copyc="' + i + '">📋 Copiar</button><label class="row" style="gap:4px;font-weight:700;font-size:14px"><input type="checkbox" data-done="' + esc(c.key) + '"' + (P.done[c.key] ? ' checked' : '') + '> feita</label></div><details><summary class="lbl" style="cursor:pointer">ver receita</summary><pre>' + esc(r.text) + '</pre></details></div>'; }).join('') + '</div>' +
+    (feitos ? '<button class="btn sm ghost" style="margin-top:10px" data-act="zerarFeitas">Desmarcar todas</button>' : '') + '</div>';
+}
+
+// ---------- BIBLIOTECA ----------
+let B = { aba: 'amb', cat: '', q: '', fav: false, ideias: [] };
+function viewBiblio() {
+  const f = favs();
+  const head = '<div class="row" style="margin-bottom:12px">' + [['amb', '🛋️ Ambientes'], ['mod', '💁‍♀️ Modelos'], ['prm', '💭 Prompts salvos']].map(([id, l]) => '<button class="chip" data-baba="' + id + '" aria-pressed="' + (B.aba === id) + '">' + l + '</button>').join('') + '</div>';
+  if (B.aba === 'amb') {
+    const list = envs().filter((e) => (!B.cat || e.cat === B.cat) && (!B.fav || f.envs?.includes(e.id)) && (!B.q || (e.name + e.desc).toLowerCase().includes(B.q)))
+      .sort((a, b) => (f.envs?.includes(b.id) ? 1 : 0) - (f.envs?.includes(a.id) ? 1 : 0));
+    return head + '<div class="card"><div class="row"><input data-bq placeholder="Buscar ambiente…" value="' + esc(B.q) + '" style="flex:1 1 200px"><label class="row" style="gap:4px;font-weight:700"><input type="checkbox" data-bfav' + (B.fav ? ' checked' : '') + '> ♥ favoritos</label><button class="btn sm main" data-act="ideias">✨ Criar ambientes inéditos</button><button class="btn sm" data-act="novoAmb">+ Meu ambiente</button></div>' +
+      '<div class="row" style="margin-top:10px">' + [['', 'Todos'], ...Object.entries(D.C)].map(([id, l]) => '<button class="chip" data-bcat="' + id + '" aria-pressed="' + (B.cat === id) + '">' + (ENV_EMOJI[id] || '') + ' ' + esc(l) + '</button>').join('') + '</div></div>' +
+      (B.ideias.length ? '<div class="card"><h3>✨ Ideias novas</h3><div class="lib">' + B.ideias.map((e, i) => envCard(e, i + 2, '<button class="btn sm main" data-usarideia="' + i + '">Usar</button><button class="btn sm" data-salvarideia="' + i + '">♡ Salvar</button>')).join('') + '</div><button class="btn sm ghost" style="margin-top:10px" data-act="ideias">Outras ideias</button></div>' : '') +
+      '<div class="lib">' + list.map((e, i) => envCard(e, i, '<button class="btn sm main" data-usarenv="' + esc(e.id) + '">Usar</button><button class="btn sm ghost" data-favenv="' + esc(e.id) + '" aria-label="Favoritar">' + (f.envs?.includes(e.id) ? '♥' : '♡') + '</button>' + (e.builtin ? '' : '<button class="btn sm ghost" data-editamb="' + esc(e.id) + '">Editar</button>'))).join('') + '</div>' + (list.length ? '' : '<div class="empty">Nenhum ambiente aqui.</div>');
+  }
+  if (B.aba === 'mod') {
+    return head + '<div class="row" style="margin-bottom:12px"><button class="btn sm main" data-act="novoMod">+ Nova modelo</button></div><div class="lib">' + models().map((x, i) => '<div class="env"><div class="sw" style="background:' + PASTEL[i % 6] + ';border-radius:50%">💁‍♀️</div><div><b>' + esc(x.name) + '</b><small>' + esc(MODEL_FIELDS.map(([k]) => x.attrs?.[k] && lab(k, x.attrs[k])).filter(Boolean).join(' · ')) + '</small><div class="acts"><button class="btn sm main" data-usarmod="' + esc(x.id) + '">Usar</button><button class="btn sm ghost" data-favmod="' + esc(x.id) + '">' + (f.mods?.includes(x.id) ? '♥' : '♡') + '</button>' + (x.builtin ? '' : '<button class="btn sm ghost" data-editmod="' + esc(x.id) + '">Editar</button>') + '</div></div></div>').join('') + '</div>';
+  }
+  const ps = all('prm').sort((a, b) => (b.t || 0) - (a.t || 0));
+  return head + (ps.length ? '<div class="list">' + ps.map((p) => '<div class="pitem"><b>' + esc(p.nome) + '</b><div class="row" style="margin-top:6px"><button class="btn sm main" data-copyp="' + esc(p.id) + '">📋 Copiar</button><button class="btn sm" data-usarp="' + esc(p.id) + '">Abrir no Criar</button>' + delBtn('prm', p.id) + '</div><details><summary class="lbl" style="cursor:pointer">ver</summary><pre>' + esc(p.texto) + '</pre></details></div>').join('') + '</div>' : '<div class="empty">Salve receitas com ♡ na aba Criar.</div>');
+}
+let armed = '';
+const delBtn = (c, id) => armed === c + ':' + id ? '<button class="btn sm no" data-del="' + c + ':' + esc(id) + '">Confirmar exclusão</button>' : '<button class="btn sm ghost" data-arm="' + c + ':' + esc(id) + '">Excluir</button>';
+
+// ---------- GALERIA ----------
+let G = { pasta: '', assets: undefined };
+const blobUrl = (f) => '/_blob/' + encodeURIComponent(f.asset);
+function viewGaleria() {
+  if (G.assets === null) return '<div class="empty">A galeria precisa do armazenamento de arquivos, que não está disponível nesta visualização. Abra a página pelo link do Claude, já com login feito.</div>';
+  const pastas = all('pas').sort((a, b) => a.nome.localeCompare(b.nome));
+  const fotos = all('fot').filter((f) => !G.pasta || f.pasta === G.pasta).sort((a, b) => (b.t || 0) - (a.t || 0));
+  return '<div class="card"><div class="row"><label class="btn main">⬆️ Salvar fotos geradas<input type="file" accept="image/*" multiple data-upload hidden></label><button class="btn sm" data-act="novaPasta">+ Pasta</button>' + (store.mode === 'local' ? '<span class="lbl" style="margin:0">Salvando só neste aparelho.</span>' : '') + '</div>' +
+    '<p class="lbl" style="font-weight:600">No Gemini, toque na foto → baixar. Depois envie aqui para organizar, aprovar e comparar com a peça original.</p></div>' +
+    '<div class="folders"><button class="chip" data-pasta="" aria-pressed="' + (!G.pasta) + '">Todas (' + all('fot').length + ')</button>' + pastas.map((p) => '<button class="chip" data-pasta="' + esc(p.id) + '" aria-pressed="' + (G.pasta === p.id) + '">📁 ' + esc(p.nome) + ' (' + all('fot').filter((f) => f.pasta === p.id).length + ')</button>').join('') + '</div>' +
+    (fotos.length ? '<div class="gal">' + fotos.map((f) => '<button class="ph" data-foto="' + esc(f.id) + '"><img src="' + blobUrl(f) + '" alt="' + esc(f.nome || 'foto') + '" loading="lazy">' + (f.rev === 'ok' ? '<span class="b">✓ aprovada</span>' : f.rev === 'no' ? '<span class="b">✕ rejeitada</span>' : f.fav ? '<span class="b">♥</span>' : '') + '</button>').join('') + '</div>' : '<div class="empty">🌷 Nenhuma foto aqui ainda.</div>');
+}
+async function uploadFotos(files) {
+  const assets = await window.claude?.use?.('assets');
+  if (!assets) { toast('Armazenamento de fotos indisponível aqui'); return; }
+  let n = 0;
+  for (const file of files) {
+    try { const blob = await shrink(file, 2400, 0.9); const r = await assets.upload(blob); const id = uid(); await put('fot', id, { asset: r.id, nome: file.name, pasta: G.pasta || '', rev: '', fav: false, t: Date.now() }); n++; }
+    catch (e) { toast('Falhou: ' + (e?.code || 'erro')); }
+  }
+  if (n) toast(n + ' foto(s) salva(s) ♡');
+  render();
+}
+function shrink(file, max, q) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b) => (b ? res(b) : rej(new Error('img'))), 'image/jpeg', q); };
+    img.onerror = () => rej(new Error('img')); img.src = u;
+  });
+}
+async function blobOfFoto(f) { const r = await fetch(blobUrl(f)); return shrink(await r.blob(), 1400, 0.85); }
+function openFoto(id) {
+  const f = store.cache.fot[id]; if (!f) return;
+  const pastas = all('pas');
+  sheet('Foto', '<div class="cmp" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)"><figure><img src="' + blobUrl(f) + '" alt=""></figure><div>' +
+    '<div class="row"><button class="btn sm ' + (f.rev === 'ok' ? 'ok' : 'ghost') + '" data-rev="ok">✓ Aprovar</button><button class="btn sm ' + (f.rev === 'no' ? 'no' : 'ghost') + '" data-rev="no">✕ Rejeitar</button><button class="btn sm ghost" data-ffav>' + (f.fav ? '♥' : '♡') + '</button></div>' +
+    '<label class="f" style="margin-top:12px">Pasta<select data-fpasta><option value="">Sem pasta</option>' + pastas.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === f.pasta ? ' selected' : '') + '>' + esc(p.nome) + '</option>').join('') + '</select></label>' +
+    '<label class="f" style="margin-top:10px">Anotação<input data-fnota value="' + esc(f.nota || '') + '" placeholder="ex.: usar no anúncio de segunda"></label>' +
+    '<div class="row" style="margin-top:12px"><button class="btn main" data-act="comparar">⚖️ Comparar com a peça original</button><button class="btn" data-act="textosFoto">✍️ Textos</button><a class="btn ghost" href="' + blobUrl(f) + '" target="_blank" rel="noopener">Abrir em tamanho real ↗</a></div>' +
+    '<div class="row" style="margin-top:12px">' + delBtn('fot', id) + '</div></div></div>', id);
+}
+let CMP = { foto: null, orig: null, origFile: null, res: null, busy: false };
+function openComparar(fotoId) {
+  CMP = { foto: fotoId, orig: null, origFile: null, res: null, busy: false }; drawComparar();
+}
+function drawComparar() {
+  const f = store.cache.fot[CMP.foto]; const outras = all('fot').filter((x) => x.id !== CMP.foto).slice(0, 30);
+  const origSrc = CMP.origFile ? URL.createObjectURL(CMP.origFile) : CMP.orig ? blobUrl(store.cache.fot[CMP.orig]) : '';
+  const r = CMP.res;
+  sheet('Comparar com a peça original', '<div class="cmp"><figure>' + (origSrc ? '<img src="' + origSrc + '" alt="">' : '<div class="empty" style="aspect-ratio:3/4;border-radius:14px;background:var(--soft)">Escolha a foto original da peça ↓</div>') + '<figcaption>Peça original</figcaption></figure><figure><img src="' + blobUrl(f) + '" alt=""><figcaption>Foto gerada</figcaption></figure></div>' +
+    '<div class="row" style="margin-top:12px"><label class="btn sm">📷 Enviar foto original<input type="file" accept="image/*" data-origfile hidden></label>' + (outras.length ? '<select data-origsel style="width:auto;flex:1 1 180px"><option value="">ou escolher da galeria…</option>' + outras.map((o) => '<option value="' + esc(o.id) + '">' + esc(o.nome || 'foto') + '</option>').join('') + '</select>' : '') + '</div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn main" data-act="analisar"' + ((CMP.orig || CMP.origFile) && !CMP.busy ? '' : ' disabled') + '>' + (CMP.busy ? 'Analisando…' : '🔍 Pedir conferência ao Claude') + '</button></div>' +
+    (r ? '<div class="card" style="margin-top:12px"><div class="row" style="gap:16px"><div class="score">' + esc(r.nota) + '<small style="font-size:16px">/10</small></div><div><b>' + esc(r.veredito) + '</b><div class="lbl" style="margin:2px 0 0">Cor: ' + esc(r.cor) + ' · Modelagem: ' + esc(r.modelagem) + '</div></div></div>' +
+      (r.inventados?.length ? '<div class="warn">Detalhes inventados: ' + r.inventados.map(esc).join('; ') + '</div>' : '') + (r.faltando?.length ? '<div class="warn">Faltando ou diferente: ' + r.faltando.map(esc).join('; ') + '</div>' : '') +
+      '<div class="row" style="margin-top:10px"><button class="btn sm ok" data-cmprev="ok">✓ Aprovar foto</button><button class="btn sm no" data-cmprev="no">✕ Rejeitar</button></div></div>' : '<p class="lbl" style="font-weight:600">O Claude olha as duas fotos e aponta diferenças de cor, modelagem e detalhes inventados (bolsos, botões, zíperes…).</p>'));
+}
+async function analisar() {
+  const sample = await window.claude?.use?.('sample');
+  if (!sample) { toast('Conferência indisponível aqui'); return; }
+  CMP.busy = true; drawComparar();
+  try {
+    const a = CMP.origFile ? await shrink(CMP.origFile, 1400, 0.85) : await blobOfFoto(store.cache.fot[CMP.orig]);
+    const b = await blobOfFoto(store.cache.fot[CMP.foto]);
+    const r = await sample.json('Você confere fidelidade de produto em fotos de moda. A imagem 1 é a peça ORIGINAL; a imagem 2 foi GERADA por IA vestindo uma modelo. Compare só a roupa (ignore modelo, pose e fundo). Responda em português do Brasil, APENAS em JSON: {"nota": número de 0 a 10 para a fidelidade, "cor": "igual" | "parecida" | "diferente", "modelagem": "igual" | "parecida" | "diferente", "inventados": [detalhes que aparecem na gerada e não existem na original], "faltando": [detalhes da original que sumiram ou mudaram], "veredito": "frase curta dizendo se pode publicar"}', { images: [a, b], modelTier: 'default' });
+    CMP.res = { nota: Number(r?.nota ?? 0), cor: String(r?.cor ?? ''), modelagem: String(r?.modelagem ?? ''), inventados: (r?.inventados || []).map(String), faltando: (r?.faltando || []).map(String), veredito: String(r?.veredito ?? '') };
+  } catch (e) { toast(e?.code === 'not_granted' ? 'Permissão negada' : e?.code === 'rate_limited' ? 'Muitos pedidos, espere um pouco' : 'Não deu para analisar agora'); }
+  CMP.busy = false; drawComparar();
+}
+
+// ---------- TEXTOS ----------
+let T = { file: null, fotoId: '', nome: '', cor: '', notas: '', tam: '', preco: '', tom: 'fofo', res: null, busy: false };
+function viewTextos() {
+  const fotos = all('fot');
+  const src = T.file ? URL.createObjectURL(T.file) : T.fotoId && store.cache.fot[T.fotoId] ? blobUrl(store.cache.fot[T.fotoId]) : '';
+  const left = '<div class="card"><h3>📷 Foto da peça</h3>' + (src ? '<img class="preview" src="' + src + '" alt="">' : '') + '<div class="row" style="margin-top:10px"><label class="btn sm">Enviar foto<input type="file" accept="image/*" data-tfile hidden></label>' + (fotos.length ? '<select data-tfoto style="width:auto;flex:1 1 160px"><option value="">ou da galeria…</option>' + fotos.map((f) => '<option value="' + esc(f.id) + '"' + (f.id === T.fotoId ? ' selected' : '') + '>' + esc(f.nome || 'foto') + '</option>').join('') + '</select>' : '') + '</div>' +
+    '<div class="two" style="margin-top:12px">' + [['nome', 'Nome do produto', 'Conjunto Lia'], ['cor', 'Cor', 'rosa bebê'], ['tam', 'Tamanhos', 'P, M, G'], ['preco', 'Preço', 'R$ 89,90']].map(([k, l, p]) => '<label class="f">' + l + '<input data-tin="' + k + '" value="' + esc(T[k]) + '" placeholder="' + p + '"></label>').join('') + '</div>' +
+    '<label class="f" style="margin-top:10px">Detalhes reais (a IA não inventa nada além disso e da foto)<input data-tin="notas" value="' + esc(T.notas) + '" placeholder="tecido canelado, cós com elástico, sem bolsos"></label>' +
+    '<div class="lbl">Tom</div>' + chips('tom', TONES, T.tom) + '<button class="btn main" style="margin-top:14px;width:100%" data-act="gerarTextos"' + (T.busy ? ' disabled' : '') + '>' + (T.busy ? 'Escrevendo…' : '✍️ Criar textos para TikTok Shop') + '</button></div>';
+  const r = T.res;
+  const F = [['titulo', 'Título do produto'], ['titulos_alternativos', 'Títulos alternativos'], ['descricao', 'Descrição'], ['destaques', 'Destaques'], ['legenda', 'Legenda'], ['hashtags', 'Hashtags'], ['ganchos', 'Ganchos (3 primeiros segundos)'], ['roteiro', 'Roteiro de fala']];
+  const txt = (k, v) => Array.isArray(v) ? (k === 'hashtags' ? v.join(' ') : v.map((x) => '• ' + x).join('\n')) : String(v || '');
+  const right = r ? F.filter(([k]) => r[k] && (!Array.isArray(r[k]) || r[k].length)).map(([k, l]) => '<div class="copybox"><div class="h">' + l + '<button class="btn sm ghost" data-copyt="' + k + '">📋 copiar</button></div><div class="t">' + esc(txt(k, r[k])) + '</div></div>').join('')
+    : '<div class="recipe"><h2>Textos prontos para colar</h2><p class="lbl" style="font-weight:600">Título sem emojis nem palavras promocionais, descrição, destaques, legenda, hashtags, ganchos e roteiro de fala, tudo a partir da foto e dos detalhes reais da peça.</p></div>';
+  return '<div class="grid"><div>' + left + '</div><div class="sticky">' + right + '</div></div>';
+}
+async function gerarTextos() {
+  const sample = await window.claude?.use?.('sample');
+  if (!sample) { toast('Textos indisponíveis aqui'); return; }
+  T.busy = true; render();
+  try {
+    const imgs = T.file ? [await shrink(T.file, 1400, 0.85)] : T.fotoId ? [await blobOfFoto(store.cache.fot[T.fotoId])] : [];
+    const tom = (TONES.find((t) => t[0] === T.tom) || TONES[0])[1];
+    const prompt = 'Você é especialista em vendas de moda feminina no TikTok Shop Brasil. ' + (imgs.length ? 'Analise a foto da peça e c' : 'C') + 'rie os textos de venda em português do Brasil. Tom: ' + tom + '.\nDados da vendedora (use exatamente): Produto: ' + (T.nome || '(descreva pelo que vê)') + '; Cor: ' + (T.cor || '(pela foto)') + '; Detalhes reais: ' + (T.notas || '(só a foto)') + '; Tamanhos: ' + (T.tam || '(não informado)') + '; Preço: ' + (T.preco || '(não informado)') + '.\nRegras: 1) NUNCA invente material, composição, medidas, bolsos, forro ou detalhes que não estejam na foto ou nos dados. 2) Título: até 120 caracteres, sem emojis, sem CAIXA ALTA, sem palavras promocionais (frete grátis, promoção, oferta, mais vendido), estrutura tipo de peça + característica + estilo/ocasião + cor. 3) Legenda curta e natural, até 3 emojis delicados, termina com chamada (ex.: toca no carrinho). 4) 5 a 8 hashtags em minúsculas sem acento. 5) 5 ganchos para os 3 primeiros segundos. 6) Roteiro de fala de 10 a 15 segundos, primeira pessoa, como uma amiga.\nResponda APENAS em JSON: {"titulo":"","titulos_alternativos":["","",""],"descricao":"","destaques":["","","","",""],"legenda":"","hashtags":[""],"ganchos":["","","","",""],"roteiro":""}';
+    const r = await sample.json(prompt, imgs.length ? { images: imgs, modelTier: 'default' } : { modelTier: 'default' });
+    const clean = (v) => Array.isArray(v) ? v.map(String) : String(v ?? '');
+    T.res = Object.fromEntries(Object.entries(r || {}).map(([k, v]) => [k, clean(v)]));
+    if (T.res.titulo) T.res.titulo = T.res.titulo.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (Array.isArray(T.res.hashtags)) T.res.hashtags = T.res.hashtags.map((h) => ('#' + h.replace(/^#/, '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ''));
+  } catch (e) { toast(e?.code === 'not_granted' ? 'Permissão negada' : e?.code === 'rate_limited' ? 'Muitos pedidos, espere um pouco' : 'Não deu para escrever agora'); }
+  T.busy = false; render();
+}
+
+// ---------- CORES ----------
+let K = { src: '', cores: [] };
+function viewCores() {
+  return '<div class="grid"><div class="card"><h3>📷 Foto da peça</h3>' + (K.src ? '<img class="preview" src="' + K.src + '" alt="">' : '<div class="empty">Envie uma foto: o app separa a peça do fundo e diz as cores principais.</div>') + '<label class="btn main" style="margin-top:12px">Escolher foto<input type="file" accept="image/*" data-kfile hidden></label></div>' +
+    '<div class="card"><h3>🎨 Cores encontradas</h3>' + (K.cores.length ? '<div class="pal">' + K.cores.map((c, i) => '<div class="pc"><i style="background:' + c.hex + '"></i><div><b>' + esc(c.name) + '</b><div class="lbl" style="margin:0">' + c.hex + ' · ' + c.percent + '% da peça</div></div><div class="row" style="flex-wrap:nowrap"><button class="btn sm ghost" data-khex="' + i + '">📋</button><button class="btn sm" data-kusar="' + i + '">Usar</button></div></div>').join('') + '</div><p class="lbl" style="font-weight:600">"Usar" coloca a cor no produto da aba Criar.</p>' : '<div class="empty">As cores aparecem aqui.</div>') + '</div></div>';
+}
+const toLab = ([r, g, b]) => { const f = (c) => { c /= 255; return c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92; }; const [R, G2, B2] = [f(r), f(g), f(b)]; const X = (R * 0.4124 + G2 * 0.3576 + B2 * 0.1805) / 0.95047, Y = R * 0.2126 + G2 * 0.7152 + B2 * 0.0722, Z = (R * 0.0193 + G2 * 0.1192 + B2 * 0.9505) / 1.08883; const g3 = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116); return [116 * g3(Y) - 16, 500 * (g3(X) - g3(Y)), 200 * (g3(Y) - g3(Z))]; };
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const hex2 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const NAMED = () => D.N.map(([n, h]) => ({ n, lab: toLab(hex2(h)) }));
+function palette(img) {
+  const S2 = 80, k0 = Math.min(1, S2 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k0)); c.height = Math.max(1, Math.round(img.height * k0));
+  const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, c.width, c.height); const d = ctx.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height;
+  const px = [], border = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] < 128) continue; const rgb = [d[i], d[i + 1], d[i + 2]]; const edge = x < 3 || y < 3 || x >= W - 3 || y >= H - 3; (edge ? border : px).push(rgb); if (!edge && Math.abs(x / W - .5) < .25 && Math.abs(y / H - .5) < .3) px.push(rgb); }
+  let pts = px.map(toLab);
+  if (border.length) { const bg = toLab(border.reduce((a, q) => a.map((v, j) => v + q[j] / border.length), [0, 0, 0])); const fl = pts.filter((l) => dist(l, bg) > 12); if (fl.length > pts.length * .08) pts = fl; }
+  if (!pts.length) return [];
+  const k = Math.min(6, pts.length), cents = [pts[Math.floor(pts.length / 2)]];
+  while (cents.length < k) cents.push(pts.reduce((best, p) => (Math.min(...cents.map((q) => dist(p, q))) > Math.min(...cents.map((q) => dist(best, q))) ? p : best)));
+  let as = [];
+  for (let it = 0; it < 10; it++) { as = pts.map((p) => cents.reduce((bi, q, ci) => (dist(p, q) < dist(p, cents[bi]) ? ci : bi), 0)); for (let ci = 0; ci < k; ci++) { const mine = pts.filter((_, i) => as[i] === ci); if (mine.length) cents[ci] = mine.reduce((a, p) => a.map((v, j) => v + p[j] / mine.length), [0, 0, 0]); } }
+  const labToHex = ([L, a, b]) => { const fy = (L + 16) / 116, fx = a / 500 + fy, fz = fy - b / 200; const g3 = (t) => (t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787); const [X, Y, Z] = [g3(fx) * .95047, g3(fy), g3(fz) * 1.08883]; const lin = [X * 3.2406 + Y * -1.5372 + Z * -.4986, X * -.9689 + Y * 1.8758 + Z * .0415, X * .0557 + Y * -.204 + Z * 1.057]; return '#' + lin.map((v) => Math.round(255 * Math.min(1, Math.max(0, v > .0031308 ? 1.055 * v ** (1 / 2.4) - .055 : 12.92 * v)))).map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase(); };
+  const groups = cents.map((q, ci) => ({ lab: q, n: as.filter((a) => a === ci).length })).filter((g) => g.n).sort((a, b) => b.n - a.n);
+  const merged = []; for (const g of groups) { const near = merged.find((m) => dist(m.lab, g.lab) < 10); if (near) near.n += g.n; else merged.push({ ...g }); }
+  const total = merged.reduce((a, g) => a + g.n, 0), named = NAMED();
+  return merged.slice(0, 4).map((g) => ({ hex: labToHex(g.lab), name: named.reduce((b, q) => (dist(g.lab, q.lab) < dist(g.lab, b.lab) ? q : b)).n, percent: Math.round(g.n / total * 100) }));
+}
+
+// ---------- folhas (janelas) ----------
+let SHEET = null;
+function sheet(title, html, ctx) { SHEET = ctx ?? SHEET; $('#layer').innerHTML = '<div class="overlay" data-close><div class="sheet" role="dialog" aria-label="' + esc(title) + '"><div class="hd"><h2>' + esc(title) + '</h2><button class="btn sm ghost" data-close aria-label="Fechar">✕</button></div>' + html + '</div></div>'; }
+function closeSheet() { $('#layer').innerHTML = ''; SHEET = null; armed = ''; }
+function editorAmb(e) {
+  const x = e || { id: 'meu_' + uid(), cat: 'quarto', name: '', desc: '', custom: {} };
+  sheet(e ? 'Editar ambiente' : 'Meu ambiente', '<div class="two"><label class="f">Nome<input id="ea_n" value="' + esc(x.name) + '"></label><label class="f">Categoria<select id="ea_c">' + Object.entries(D.C).map(([id, l]) => '<option value="' + id + '"' + (id === x.cat ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></label></div>' +
+    '<label class="f" style="margin-top:10px">Descrição (português ou inglês)<textarea id="ea_d">' + esc(x.desc) + '</textarea></label><div class="two" style="margin-top:10px">' + Object.entries(D.F).map(([k, l]) => '<label class="f">' + l + '<input id="ea_' + k + '" value="' + esc(x.custom?.[k] || '') + '"></label>').join('') + '</div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn main" data-salvaramb="' + esc(x.id) + '">Salvar ♡</button>' + (e ? delBtn('amb', x.id) : '') + '</div>', 'amb:' + x.id);
+}
+function editorMod(mo) {
+  const x = mo || { id: 'mod_' + uid(), name: '', attrs: { ...S.m } };
+  sheet(mo ? 'Editar modelo' : 'Nova modelo', '<label class="f">Nome<input id="em_n" value="' + esc(x.name) + '" placeholder="ex.: Lua · morena, cabelo longo"></label><div class="two" style="margin-top:10px">' + MODEL_FIELDS.map(([k, l]) => '<label class="f">' + l + '<select id="em_' + k + '"><option value="">— livre —</option>' + D.O[k].map(([id, lb]) => '<option value="' + id + '"' + (id === x.attrs?.[k] ? ' selected' : '') + '>' + esc(lb) + '</option>').join('') + '</select></label>').join('') + '</div>' +
+    '<label class="f" style="margin-top:10px">Detalhes extras<input id="em_extra" value="' + esc(x.attrs?.extra || '') + '"></label><p class="lbl" style="font-weight:600">Para o mesmo rosto em todas as fotos, anexe no Gemini uma foto da modelo e marque "Modelo" na aba Criar.</p>' +
+    '<div class="row" style="margin-top:10px"><button class="btn main" data-salvarmod="' + esc(x.id) + '">Salvar ♡</button>' + (mo ? delBtn('mod', x.id) : '') + '</div>', 'mod:' + x.id);
+}
+
+// ---------- render ----------
+const VIEWS = { criar: viewCriar, lote: viewLote, biblio: viewBiblio, galeria: viewGaleria, textos: viewTextos, cores: viewCores };
+function render() { renderTabs(); $('#app').innerHTML = VIEWS[TAB](); }
+function setPath(obj, path, v) { const ks = path.split('.'); let o = obj; ks.slice(0, -1).forEach((k) => { o[k] = o[k] || {}; o = o[k]; }); o[ks.at(-1)] = v; }
+function getPath(obj, path) { return path.split('.').reduce((o, k) => o?.[k], obj); }
+const updateRecipe = () => { if (TAB !== 'criar') return; const r = buildPrompt(); const pre = $('#prompt'); if (pre) pre.textContent = r.text; };
+
+document.addEventListener('input', (ev) => {
+  const t = ev.target, d = t.dataset;
+  if (d.in) { setPath(S, d.in, t.value); if (d.in.startsWith('produto.') || d.in === 'pedido' || d.in === 'm.extra') { saveS(); updateRecipe(); } else { saveS(); render(); } }
+  else if (d.env) { S.envCustom = { ...(S.envCustom || {}), [d.env]: t.value }; saveS(); updateRecipe(); }
+  else if (d.pcor) { P.cores[+d.pcor].nome = t.value; saveP(); }
+  else if (d.phex) { P.cores[+d.phex].hex = t.value; saveP(); }
+  else if (d.bq !== undefined) { B.q = t.value.toLowerCase(); const pos = t.selectionStart; render(); const n = $('[data-bq]'); n.focus(); n.setSelectionRange(pos, pos); }
+  else if (d.tin) T[d.tin] = t.value;
+  else if (d.fnota !== undefined && SHEET) put('fot', SHEET, { ...store.cache.fot[SHEET], nota: t.value });
+});
+document.addEventListener('change', async (ev) => {
+  const t = ev.target, d = t.dataset;
+  if (d.sel) { setPath(S, d.sel, t.value); if (d.sel.startsWith('m.') && MODEL_FIELDS.some(([k]) => 'm.' + k === d.sel)) S.modelId = ''; saveS(); render(); }
+  else if (d.check) { setPath(S, d.check, t.checked); saveS(); updateRecipe(); }
+  else if (d.pcor !== undefined || d.phex !== undefined) { const r = $('#loteRight'); if (r) r.innerHTML = loteRight(); }
+  else if (d.pfoto !== undefined) { P.cores[+d.pfoto].foto = t.checked; saveP(); render(); }
+  else if (d.done !== undefined) { P.done[d.done] = t.checked; saveP(); render(); }
+  else if (d.actSel === 'addEnv' && t.value) { if (!P.envIds.includes(t.value)) P.envIds.push(t.value); saveP(); render(); }
+  else if (d.bfav !== undefined) { B.fav = t.checked; render(); }
+  else if (d.upload !== undefined) { await uploadFotos([...t.files]); }
+  else if (d.fpasta !== undefined && SHEET) { await put('fot', SHEET, { ...store.cache.fot[SHEET], pasta: t.value }); render(); toast('Movida ✓'); }
+  else if (d.origfile !== undefined) { CMP.origFile = t.files[0] || null; CMP.orig = null; CMP.res = null; drawComparar(); }
+  else if (d.origsel !== undefined) { CMP.orig = t.value || null; CMP.origFile = null; CMP.res = null; drawComparar(); }
+  else if (d.tfile !== undefined) { T.file = t.files[0] || null; T.fotoId = ''; render(); }
+  else if (d.tfoto !== undefined) { T.fotoId = t.value; T.file = null; render(); }
+  else if (d.kfile !== undefined && t.files[0]) { const u = URL.createObjectURL(t.files[0]); const img = new Image(); img.onload = () => { K.src = u; K.cores = palette(img); render(); }; img.src = u; }
+});
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button,[data-close]'); if (!b) return; const d = b.dataset;
+  if (d.close !== undefined && (ev.target === b || b.tagName === 'BUTTON')) { closeSheet(); return; }
+  if (d.tab) { closeSheet(); go(d.tab); return; }
+  if (d.chip) {
+    const name = d.chip, v = d.v;
+    if (name === 'aspect') S.aspect = v;
+    else if (name === 'anexos') { const a = new Set(S.anexos); a.has(v) ? a.delete(v) : a.add(v); S.anexos = [...a]; }
+    else if (name === 'locks') S.locks = { ...S.locks, [v]: !S.locks?.[v] };
+    else if (name === 'm.accessories') { const a = new Set(S.m.accessories || []); a.has(v) ? a.delete(v) : a.add(v); S.m.accessories = [...a]; }
+    else if (name.startsWith('m.')) setPath(S, name, getPath(S, name) === v ? '' : v);
+    else if (name === 'pmods' || name === 'pviews' || name === 'pposes') { const key = { pmods: 'modIds', pviews: 'views', pposes: 'poses' }[name]; const a = new Set(P[key]); a.has(v) ? a.delete(v) : a.add(v); P[key] = [...a]; saveP(); }
+    else if (name === 'tom') T.tom = v;
+    saveS(); render(); return;
+  }
+  if (d.model) { const mo = models().find((x) => x.id === d.model); S.modelId = d.model; S.m = { ...S.m, ...(mo?.attrs || {}) }; saveS(); render(); return; }
+  if (d.baba) { B.aba = d.baba; armed = ''; render(); return; }
+  if (d.bcat !== undefined) { B.cat = d.bcat; render(); return; }
+  if (d.usarenv) { S.envId = d.usarenv; S.envObj = null; S.envCustom = null; saveS(); go('criar'); toast('Ambiente escolhido ✿'); return; }
+  if (d.favenv) { await toggleFav('envs', d.favenv); render(); return; }
+  if (d.favmod) { await toggleFav('mods', d.favmod); render(); return; }
+  if (d.usarmod) { const mo = models().find((x) => x.id === d.usarmod); S.modelId = mo.id; S.m = { ...S.m, ...mo.attrs }; saveS(); go('criar'); toast('Modelo escolhida ✿'); return; }
+  if (d.editamb) { editorAmb(envs().find((e) => e.id === d.editamb)); return; }
+  if (d.editmod) { editorMod(models().find((x) => x.id === d.editmod)); return; }
+  if (d.usarideia) { S.envObj = B.ideias[+d.usarideia]; S.envId = ''; S.envCustom = null; saveS(); go('criar'); return; }
+  if (d.salvarideia) { const e = B.ideias[+d.salvarideia]; const id = 'meu_' + uid(); await put('amb', id, { cat: e.cat, name: e.name, desc: e.desc, custom: e.custom }); B.ideias.splice(+d.salvarideia, 1); toast('Salvo na biblioteca ♥'); render(); return; }
+  if (d.salvaramb) { const custom = Object.fromEntries(Object.keys(D.F).map((k) => [k, $('#ea_' + k).value]).filter(([, v]) => v)); await put('amb', d.salvaramb, { name: $('#ea_n').value || 'Meu ambiente', cat: $('#ea_c').value, desc: $('#ea_d').value, custom }); closeSheet(); toast('Ambiente salvo ♥'); render(); return; }
+  if (d.salvarmod) { const attrs = Object.fromEntries(MODEL_FIELDS.map(([k]) => [k, $('#em_' + k).value]).filter(([, v]) => v)); attrs.extra = $('#em_extra').value; await put('mod', d.salvarmod, { name: $('#em_n').value || 'Minha modelo', attrs }); closeSheet(); toast('Modelo salva ♥'); render(); return; }
+  if (d.arm) { armed = d.arm; SHEET ? (d.arm.startsWith('fot:') ? openFoto(SHEET) : d.arm.startsWith('amb:') ? editorAmb(envs().find((e) => 'amb:' + e.id === d.arm)) : editorMod(models().find((x) => 'mod:' + x.id === d.arm))) : render(); return; }
+  if (d.del) { const [c, id] = d.del.split(':'); await del(c, id); armed = ''; if (SHEET) closeSheet(); toast('Excluído'); render(); return; }
+  if (d.copyc) { copy(buildPrompt(combos()[+d.copyc].s).text); return; }
+  if (d.copyp) { copy(store.cache.prm[d.copyp].texto); return; }
+  if (d.usarp) { const p = store.cache.prm[d.usarp]; if (p.estado) { S = { ...structuredClone(DEF), ...p.estado }; saveS(); } go('criar'); return; }
+  if (d.rmenv) { P.envIds = P.envIds.filter((x) => x !== d.rmenv); saveP(); render(); return; }
+  if (d.delcor) { P.cores.splice(+d.delcor, 1); if (!P.cores.length) P.cores.push({ nome: '', hex: '#F6BFD3', foto: true }); saveP(); render(); return; }
+  if (d.pasta !== undefined) { G.pasta = d.pasta; render(); return; }
+  if (d.foto) { armed = ''; openFoto(d.foto); return; }
+  if (d.rev && SHEET) { const f = store.cache.fot[SHEET]; await put('fot', SHEET, { ...f, rev: f.rev === d.rev ? '' : d.rev }); openFoto(SHEET); render(); return; }
+  if (d.ffav !== undefined && SHEET) { const f = store.cache.fot[SHEET]; await put('fot', SHEET, { ...f, fav: !f.fav }); openFoto(SHEET); render(); return; }
+  if (d.cmprev) { await put('fot', CMP.foto, { ...store.cache.fot[CMP.foto], rev: d.cmprev }); toast(d.cmprev === 'ok' ? 'Aprovada ✓' : 'Rejeitada'); render(); return; }
+  if (d.copyt) { const v = T.res[d.copyt]; copy(Array.isArray(v) ? (d.copyt === 'hashtags' ? v.join(' ') : v.join('\n')) : v); return; }
+  if (d.khex) { copy(K.cores[+d.khex].hex); return; }
+  if (d.kusar) { const c = K.cores[+d.kusar]; S.produto = { ...S.produto, cor: c.name.toLowerCase(), hex: c.hex }; saveS(); go('criar'); toast(c.name + ' no produto ✿'); return; }
+  const act = d.act;
+  if (act === 'copiar') copy(buildPrompt().text);
+  else if (act === 'salvarPrompt') { const nome = [S.produto.nome, S.produto.cor, currentEnv()?.name].filter(Boolean).join(' · ') || 'Receita ' + new Date().toLocaleDateString('pt-BR'); await put('prm', uid(), { nome, texto: buildPrompt().text, estado: { ...S }, t: Date.now() }); toast('Receita salva na biblioteca ♥'); }
+  else if (act === 'salvarModelo') { const n = models().filter((x) => !x.builtin).length + 1; await put('mod', 'mod_' + uid(), { name: 'Minha modelo ' + n, attrs: { ...S.m } }); toast('Modelo salva ♥ (renomeie na Biblioteca)'); render(); }
+  else if (act === 'salvarAmbiente') { const e = currentEnv(); await put('amb', 'meu_' + uid(), { name: (e.name || 'Ambiente').replace(/^Inédito · /, '') + ' ♡', cat: e.cat, desc: e.desc, custom: e.custom }); toast('Ambiente salvo ♥'); }
+  else if (act === 'inedito') { S.envObj = randomEnv(); S.envId = ''; S.envCustom = null; saveS(); render(); toast('Ambiente inédito ✨'); }
+  else if (act === 'verReceita') $('#receita')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else if (act === 'semAmbiente') { S.envObj = null; S.envId = ''; S.envCustom = null; saveS(); render(); }
+  else if (act === 'limpar') { S = structuredClone(DEF); saveS(); render(); }
+  else if (act === 'addCor') { P.cores.push({ nome: '', hex: '#DCCFF4', foto: false }); saveP(); render(); }
+  else if (act === 'zerarFeitas') { P.done = {}; saveP(); render(); }
+  else if (act === 'ideias') { B.ideias = Array.from({ length: 6 }, () => randomEnv(B.cat)); render(); }
+  else if (act === 'novoAmb') editorAmb(null);
+  else if (act === 'novoMod') editorMod(null);
+  else if (act === 'novaPasta') { const id = uid(); const n = all('pas').length + 1; await put('pas', id, { nome: 'Pasta ' + n }); G.pasta = id; render(); sheet('Nome da pasta', '<label class="f">Nome<input id="pn" value="Pasta ' + n + '"></label><div class="row" style="margin-top:12px"><button class="btn main" data-renpasta="' + id + '">Salvar</button></div>', 'pas:' + id); }
+  else if (act === 'comparar' && SHEET) openComparar(SHEET);
+  else if (act === 'textosFoto' && SHEET) { T.fotoId = SHEET; T.file = null; closeSheet(); go('textos'); }
+  else if (act === 'analisar') analisar();
+  else if (act === 'gerarTextos') gerarTextos();
+  if (d.renpasta) { await put('pas', d.renpasta, { nome: $('#pn').value || 'Pasta' }); closeSheet(); render(); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && SHEET !== null) closeSheet(); });
+
+render();
+initStore().then(async () => {
+  render();
+  G.assets = await window.claude?.use?.('assets') ?? null;
+  if (TAB === 'galeria') render();
+});
+}
+</script>
