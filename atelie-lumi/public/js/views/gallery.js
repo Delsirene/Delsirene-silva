@@ -2,7 +2,6 @@
 import { h, toast, select, chips } from '../ui.js';
 import { GET, POST, PUT, DEL, imgThumb, fileUrl } from '../api.js';
 import { openImage } from '../components/lightbox.js';
-import { openVideoModal } from '../components/extras.js';
 
 const FOLDER_COLORS = ['#F6BFD3', '#DCCFF4', '#F4E8DA', '#D5EFE6', '#FCE1D0', '#CFE3F7', '#FFF1B8'];
 
@@ -86,7 +85,6 @@ export async function renderGallery(root, query = {}) {
       h('button.btn.sm', { onclick: act('favorite', true, 'Favoritadas ♥') }, '♥'),
       select([{ id: '__none', label: 'Sem pasta' }, ...folders.map((x) => ({ id: x.id, label: x.name }))], null, (v) => act('move', v === '__none' ? null : v, 'Movidas ✓')(), { empty: '📁 Mover para…' }),
       h('a.btn.sm', { href: ids.length ? fileUrl(`/api/images/zip?ids=${ids.join(',')}`) : '#', onclick: (e) => { if (!ids.length) { e.preventDefault(); toast('Selecione imagens'); } } }, '⬇️ ZIP'),
-      h('button.btn.sm', { onclick: () => (ids.length ? openVideoModal(ids, { title: `Vídeos (${ids.length})` }) : toast('Selecione imagens')) }, '🎬 Vídeos'),
       h('button.btn.sm.danger', { onclick: act('delete', null, 'Excluídas') }, '🗑')));
   }
 

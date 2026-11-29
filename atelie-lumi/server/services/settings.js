@@ -14,8 +14,7 @@ export const DEFAULT_SETTINGS = {
   },
   defaultAspect: '9:16',
   defaultQuality: 'alta',
-  concurrency: { gemini: 3, openai: 2, flux: 3, mock: 4, veo: 2, 'mock-video': 2 },
-  defaultVideoModel: 'veo-3.1-fast-generate-001',
+  concurrency: { gemini: 3, openai: 2, flux: 3, mock: 4 },
   textProvider: 'auto',
   textModel: { gemini: 'gemini-2.5-flash', openai: 'gpt-4.1-mini' },
   maxAttempts: 3,
@@ -26,7 +25,7 @@ export const DEFAULT_SETTINGS = {
   openaiInputFidelity: true,
 };
 
-export const KEY_PROVIDERS = ['gemini', 'openai', 'flux', 'vertex'];
+export const KEY_PROVIDERS = ['gemini', 'openai', 'flux'];
 
 export function createSettings(db, cfg) {
   const secretFile = path.join(cfg.dataDir, '.secret');

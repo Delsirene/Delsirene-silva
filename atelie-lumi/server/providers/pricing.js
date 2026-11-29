@@ -24,19 +24,3 @@ export function estimateCost({ model, quality = 'alta', resolution = '2K', refCo
   return Math.round(c * 10000) / 10000;
 }
 
-// Vídeo (Veo no Vertex AI): US$ por segundo, com e sem áudio.
-export const VIDEO_PRICING = {
-  'veo-3.1-generate-001': { audio: 0.4, mute: 0.2 },
-  'veo-3.1-fast-generate-001': { audio: 0.15, mute: 0.1 },
-  'veo-3.1-generate-preview': { audio: 0.4, mute: 0.2 },
-  'veo-3.1-fast-generate-preview': { audio: 0.15, mute: 0.1 },
-  'veo-3.0-generate-001': { audio: 0.4, mute: 0.2 },
-  'veo-3.0-fast-generate-001': { audio: 0.15, mute: 0.1 },
-  'mock-video-v1': { audio: 0, mute: 0 },
-};
-
-export function estimateVideoCost({ model, duration = 8, audio = true }) {
-  const p = VIDEO_PRICING[model];
-  if (!p) return null;
-  return Math.round((audio ? p.audio : p.mute) * duration * 10000) / 10000;
-}

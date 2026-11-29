@@ -7,7 +7,7 @@ import { buildGenerationPrompt, buildEditPrompt } from '../prompt/builder.js';
 import { maskToOpenAIAlpha, compositeWithMask, localUpscale } from './images.js';
 import { removeBackground } from './background.js';
 
-export function createGenerator({ db, store, settings, videos }) {
+export function createGenerator({ db, store, settings }) {
   /** Mescla modelo/ambiente salvos na biblioteca com o que veio no pedido. */
   function resolveParams(params) {
     const p = structuredClone(params);
@@ -47,12 +47,7 @@ export function createGenerator({ db, store, settings, videos }) {
     };
   }
 
-  async function run(job, opts = {}) {
-    if (job.params?.type === 'video') return videos.run(job, opts);
-    return runImage(job, opts);
-  }
-
-  async function runImage(job, { signal, attempt = 1 } = {}) {
+  async function run(job, { signal, attempt = 1 } = {}) {
     const s = settings.get();
     const p = resolveParams(job.params);
     const prov = getProvider(p.provider || s.defaultProvider);

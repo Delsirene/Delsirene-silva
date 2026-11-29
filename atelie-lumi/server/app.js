@@ -18,12 +18,9 @@ import { PRICING } from './providers/pricing.js';
 import { MODEL_OPTIONS, PHOTO_STYLES, QUALITY, RESOLUTIONS, ENV_CUSTOM_FIELDS } from './prompt/options.js';
 import { ENV_CATEGORIES, randomEnvironment } from './prompt/environments.js';
 import { EDIT_TOOLS, REF_ROLES } from './prompt/builder.js';
-import { createVideoService, MOVEMENTS, CAMERAS } from './services/videos.js';
 import { createCopyService, TONES } from './services/copy.js';
 import { extractPalette, NAMED_COLORS } from './services/palette.js';
 import { localAvailable } from './services/background.js';
-import { VIDEO_PROVIDERS } from './providers/video.js';
-import { VIDEO_PRICING } from './providers/pricing.js';
 
 export function createApp(overrides = {}) {
   const cfg = loadConfig(overrides);
@@ -32,9 +29,8 @@ export function createApp(overrides = {}) {
   const store = createImageStore(db, cfg);
   const library = createLibrary(db);
   library.seed();
-  const videos = createVideoService({ db, store, settings, cfg });
   const copy = createCopyService({ store, settings });
-  const generator = createGenerator({ db, store, settings, videos });
+  const generator = createGenerator({ db, store, settings });
   const queue = createQueue({ db, generator, settings, autostart: cfg.autostartQueue });
 
   const app = express();
@@ -62,8 +58,6 @@ export function createApp(overrides = {}) {
     editTools: Object.fromEntries(Object.entries(EDIT_TOOLS).map(([k, v]) => [k, { label: v.label }])),
     refRoles: Object.fromEntries(Object.entries(REF_ROLES).map(([k, v]) => [k, v.label])),
     providers: providerCatalog(settings.keyStatus()), pricing: PRICING,
-    videoProviders: Object.values(VIDEO_PROVIDERS).map((p) => ({ id: p.id, label: p.label, models: p.models, durations: p.durations, resolutions: p.resolutions, aspects: p.aspects, configured: !p.keyFrom || !!settings.keyStatus()[p.keyFrom]?.configured })),
-    videoPricing: VIDEO_PRICING, movements: MOVEMENTS.map(({ id, label }) => ({ id, label })), cameras: CAMERAS.map(({ id, label }) => ({ id, label })),
     tones: TONES, namedColors: NAMED_COLORS.map(([name, hex]) => ({ name, hex })),
   }));
   app.get('/api/capabilities', wrap(async (req, res) => res.json({ localBackgroundRemoval: await localAvailable() })));
@@ -251,7 +245,7 @@ export function createApp(overrides = {}) {
   app.post('/api/batches/:id/retry', (req, res) => res.json({ batch: queue.retryBatch(req.params.id) }));
   app.get('/api/batches/:id/zip', (req, res, next) => {
     const extra = req.query.approved ? " AND review = 'aprovada'" : req.query.exclude_rejected ? " AND review != 'rejeitada'" : '';
-    const images = [...db.all(`SELECT * FROM images WHERE batch_id = ?${extra} ORDER BY created_at`, req.params.id), ...db.all(`SELECT * FROM videos WHERE batch_id = ?${extra} ORDER BY created_at`, req.params.id)];
+    const images = db.all(`SELECT * FROM images WHERE batch_id = ?${extra} ORDER BY created_at`, req.params.id);
     const b = db.get('SELECT name FROM batches WHERE id = ?', req.params.id);
     const fname = `${(b?.name || 'lote').normalize('NFD').replace(/[^\w]+/g, '-')}.zip`;
     streamImagesZip(res, images, cfg, fname).catch(next);
@@ -269,56 +263,6 @@ export function createApp(overrides = {}) {
     req.on('close', () => { off(); clearInterval(ping); });
   });
 
-
-  // ---- Vídeos (a partir de fotos) ----
-  app.post('/api/videos/preview', (req, res) => res.json(videos.preview(req.body?.params || {})));
-  app.post('/api/videos', wrap(async (req, res) => {
-    const base = { ...(req.body?.params || {}), type: 'video' };
-    const ids = req.body?.imageIds?.length ? req.body.imageIds : base.sourceImageId ? [base.sourceImageId] : [];
-    if (!ids.length) return res.status(400).json({ error: 'Escolha pelo menos uma imagem para virar vídeo.' });
-    if (ids.length > 200) return res.status(400).json({ error: 'Máximo de 200 vídeos por vez.' });
-    base.provider ||= 'veo';
-    const n = Math.max(1, Math.min(4, Number(req.body?.variations) || 1));
-    const jobs = [];
-    for (const id of ids) {
-      const src = id.startsWith('i_') ? db.get('SELECT labels, folder_id FROM images WHERE id = ?', id) : null;
-      for (let v = 0; v < n; v++) jobs.push({ params: { ...base, sourceImageId: id, folder_id: base.folder_id ?? src?.folder_id ?? null }, labels: { ...(src?.labels || {}), video: v + 1 } });
-    }
-    const batch = queue.createBatch({ name: req.body?.name || `Vídeos (${jobs.length})`, folder_id: base.folder_id, config: { kind: 'video', params: base, imageIds: ids }, jobs });
-    res.status(202).json({ batch: await maybeWait(req, batch) });
-  }));
-  function queryVideos(q) {
-    const where = []; const args = [];
-    if (q.folder === 'none') where.push('folder_id IS NULL');
-    else if (q.folder) { where.push('folder_id = ?'); args.push(q.folder); }
-    for (const [k, col] of [['batch', 'batch_id'], ['review', 'review'], ['source', 'source_image_id']]) if (q[k]) { where.push(`${col} = ?`); args.push(q[k]); }
-    if (q.favorite === '1') where.push('favorite = 1');
-    if (q.q) { where.push('(prompt LIKE ? OR labels LIKE ? OR note LIKE ?)'); args.push(...Array(3).fill(`%${q.q}%`)); }
-    if (q.ids) { const ids = String(q.ids).split(',').filter(Boolean); where.push(`id IN (${ids.map(() => '?').join(',') || "''"})`); args.push(...ids); }
-    return { sql: `FROM videos ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, args };
-  }
-  app.get('/api/videos', (req, res) => {
-    const { sql, args } = queryVideos(req.query);
-    const limit = Math.min(300, Number(req.query.limit) || 60);
-    res.json({ total: db.get(`SELECT COUNT(*) n ${sql}`, ...args).n, videos: db.all(`SELECT * ${sql} ORDER BY created_at DESC LIMIT ? OFFSET ?`, ...args, limit, Number(req.query.offset) || 0) });
-  });
-  app.get('/api/videos/zip', (req, res, next) => {
-    const { sql, args } = queryVideos(req.query);
-    streamImagesZip(res, db.all(`SELECT * ${sql} ORDER BY created_at`, ...args), cfg, 'videos-atelie-lumi.zip').catch(next);
-  });
-  app.get('/api/videos/:id', (req, res) => { const v = db.get('SELECT * FROM videos WHERE id = ?', req.params.id); v ? res.json({ video: v }) : notFound(res, 'Vídeo'); });
-  app.get('/api/videos/:id/file', (req, res) => {
-    const v = db.get('SELECT file FROM videos WHERE id = ?', req.params.id);
-    if (req.query.download && v) res.setHeader('content-disposition', `attachment; filename="${req.params.id}.mp4"`);
-    sendFile(res, v?.file);
-  });
-  app.patch('/api/videos/:id', (req, res) => {
-    const patch = {};
-    for (const k of ['folder_id', 'review', 'note', 'favorite']) if (k in (req.body || {})) patch[k] = req.body[k];
-    db.update('videos', req.params.id, patch);
-    res.json({ video: db.get('SELECT * FROM videos WHERE id = ?', req.params.id) });
-  });
-  app.delete('/api/videos/:id', (req, res) => (videos.remove(req.params.id) ? res.json({ ok: true }) : notFound(res, 'Vídeo')));
 
   // ---- Textos para TikTok Shop ----
   app.post('/api/copy', wrap(async (req, res) => {
@@ -357,5 +301,5 @@ export function createApp(overrides = {}) {
     res.status(err.status || 400).json({ error: err.message || 'Erro inesperado.' });
   });
 
-  return { app, cfg, db, queue, settings, library, store, generator, videos, copy, close: () => { queue.stop(); db.close(); } };
+  return { app, cfg, db, queue, settings, library, store, generator, copy, close: () => { queue.stop(); db.close(); } };
 }

@@ -12,8 +12,7 @@ export function zipPathFor(img, i) {
   const parts = [l.produto, l.cor, l.ambiente, l.angulo].map(slug);
   const leaf = [slug(l.pose), slug(l.modelo), l.variacao ? `v${l.variacao}` : null, img.id.slice(-6)].filter(Boolean).join('_');
   const ext = path.extname(img.file || '.png') || '.png';
-  const base = img.id.startsWith('v_') ? 'videos' : 'imagens';
-  return l.produto ? `${parts.join('/')}/${leaf}${ext}` : `${base}/${String(i + 1).padStart(4, '0')}_${img.id}${ext}`;
+  return l.produto ? `${parts.join('/')}/${leaf}${ext}` : `imagens/${String(i + 1).padStart(4, '0')}_${img.id}${ext}`;
 }
 
 export function streamImagesZip(res, images, cfg, filename = 'atelie-lumi.zip') {
@@ -35,7 +34,7 @@ export function streamImagesZip(res, images, cfg, filename = 'atelie-lumi.zip') 
   return zip.finalize();
 }
 
-const TABLES = ['items', 'folders', 'assets', 'images', 'videos', 'batches', 'jobs'];
+const TABLES = ['items', 'folders', 'assets', 'images', 'batches', 'jobs'];
 
 export function buildBackupJson(db, settings) {
   const out = { app: 'atelie-lumi', version: 1, exported_at: new Date().toISOString(), settings: settings.get() };
@@ -51,7 +50,7 @@ export function streamBackupZip(res, db, settings, cfg, { withFiles = true } = {
   zip.on('error', (e) => res.destroy(e));
   zip.pipe(res);
   zip.append(JSON.stringify(data, null, 2), { name: 'backup.json' });
-  if (withFiles) for (const d of ['images', 'uploads', 'thumbs', 'videos']) {
+  if (withFiles) for (const d of ['images', 'uploads', 'thumbs']) {
     const dir = path.join(cfg.dataDir, d);
     if (fs.existsSync(dir)) zip.directory(dir, d);
   }
@@ -71,7 +70,7 @@ export function importBackup(buf, db, settings, cfg, { replaceSettings = false }
       if (e.isDirectory || e.entryName === 'backup.json') continue;
       const target = path.resolve(cfg.dataDir, e.entryName);
       if (!target.startsWith(path.resolve(cfg.dataDir) + path.sep)) continue; // proteção contra zip-slip
-      if (!/^(images|uploads|thumbs|videos)\//.test(e.entryName)) continue;
+      if (!/^(images|uploads|thumbs)\//.test(e.entryName)) continue;
       if (fs.existsSync(target)) continue;
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, e.getData());

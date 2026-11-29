@@ -2,7 +2,7 @@
 // reutilizar configuração, editar, mover de pasta, baixar.
 import { h, modal, toast, fmtDate, field } from '../ui.js';
 import { GET, PATCH, DEL, POST, imgFull, imgThumb, fileUrl } from '../api.js';
-import { openVideoModal, openCopyModal, openBackgroundModal } from './extras.js';
+import { openCopyModal, openBackgroundModal } from './extras.js';
 
 export async function openImage(id, { onChange } = {}) {
   const { image: img } = await GET(`/api/images/${id}`);
@@ -35,7 +35,6 @@ export async function openImage(id, { onChange } = {}) {
       h('button.btn', { onclick: () => { sessionStorage.setItem('lumi.reuse', JSON.stringify(img.params)); m.close(); location.hash = '#/criar'; toast('Configuração recuperada no Estúdio ✿'); } }, '♻️ Reutilizar config.'),
       h('a.btn', { href: fileUrl(`/api/images/${id}/file?download=1`) }, '⬇️ Baixar')),
     h('div.row',
-      h('button.btn', { onclick: () => openVideoModal([id], { title: `Vídeo · ${L.produto || 'foto'}` }) }, '🎬 Criar vídeo'),
       h('button.btn', { onclick: () => openCopyModal(id, { productName: L.produto !== 'produto' ? L.produto : '', color: L.cor !== 'original' ? L.cor : (img.params?.product?.color?.name || ''), notes: img.params?.product?.notes || '' }) }, '✍️ Textos TikTok Shop'),
       h('button.btn', { onclick: () => openBackgroundModal(id) }, '✂️ Tirar fundo')),
     field('Pasta', h('select', { onchange: async (e) => { await PATCH(`/api/images/${id}`, { folder_id: e.target.value || null }); toast('Movida ✓'); changed(); } },

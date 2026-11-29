@@ -6,7 +6,7 @@ import { refSlots } from '../components/refs.js';
 import { pickEnvironments, coverStyle, envEmoji } from '../components/pickers.js';
 import { watchBatch } from '../components/jobs.js';
 import { aiControls } from './studio.js';
-import { openVideoModal, detectColors, colorChips } from '../components/extras.js';
+import { detectColors, colorChips } from '../components/extras.js';
 import { campaignBar } from '../components/campaigns.js';
 
 export function productEditor(product, onSaved) {
@@ -176,12 +176,7 @@ export async function renderBatch(root) {
         h('span.spacer'),
         h('a.btn.sm', { href: fileUrl(`/api/batches/${b.id}/zip`) }, '⬇️ ZIP'),
         h('a.btn.sm.ok', { href: fileUrl(`/api/batches/${b.id}/zip?approved=1`) }, '⬇️ Só aprovadas'),
-        h('a.btn.sm.ghost', { href: `#/galeria?batch=${b.id}` }, 'Revisar'),
-        b.config?.kind !== 'video' ? h('button.btn.sm', { onclick: async () => {
-          const { images } = await GET(`/api/images?batch=${b.id}&review=aprovada&limit=200`);
-          if (!images.length) return toast('Aprove algumas imagens primeiro (Revisar → ✓ Aprovar)');
-          openVideoModal(images.map((i) => i.id), { title: `Vídeos · ${b.name}` });
-        } }, '🎬 Vídeos das aprovadas') : null),
+        h('a.btn.sm.ghost', { href: `#/galeria?batch=${b.id}` }, 'Revisar')),
       jobsBox);
     jobsBox.classList.add('hidden');
     return el;

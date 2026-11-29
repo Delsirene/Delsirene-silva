@@ -7,7 +7,6 @@ const PROVIDER_INFO = {
   gemini: { name: 'Google Gemini (Nano Banana)', url: 'https://aistudio.google.com/apikey', tip: 'Recomendado: melhor com várias referências e proporções nativas (9:16, 4:5…).' },
   openai: { name: 'OpenAI (GPT Image)', url: 'https://platform.openai.com/api-keys', tip: 'Ótimo para edição com área selecionada.' },
   flux: { name: 'FLUX — Black Forest Labs', url: 'https://dashboard.bfl.ai/', tip: 'FLUX.2 com várias referências e Ultra no modo realista.' },
-  vertex: { name: 'Google Cloud Vertex AI (vídeos Veo)', url: 'https://console.cloud.google.com/vertex-ai', tip: 'Para criar VÍDEOS. No Google Cloud, ative o Vertex AI em "modo express" e crie uma chave de API. É uma chave diferente da do Gemini.' },
 };
 
 export async function renderSettings(root) {
@@ -78,14 +77,12 @@ export async function renderSettings(root) {
             field('Qualidade padrão', select([{ id: 'baixa', label: 'Rascunho' }, { id: 'media', label: 'Média' }, { id: 'alta', label: 'Alta' }], s.defaultQuality, (v) => { s.defaultQuality = v; }, { empty: null })),
             field('Cotação do dólar (custo em R$)', h('input', { type: 'number', step: '0.01', value: s.usdToBrl, oninput: (e) => { s.usdToBrl = Number(e.target.value) || 5; } })),
             field('IA para textos TikTok Shop', select([{ id: 'auto', label: 'Automático (Gemini, senão OpenAI)' }, { id: 'gemini', label: 'Google Gemini' }, { id: 'openai', label: 'OpenAI' }], s.textProvider, (v) => { s.textProvider = v; }, { empty: null })),
-            field('Modelo de vídeo padrão', select(meta.videoProviders.find((p) => p.id === 'veo').models, s.defaultVideoModel, (v) => { s.defaultVideoModel = v; }, { empty: null })),
             field('Filtro de conteúdo do provedor', select([{ id: 'minimo', label: 'Mínimo permitido pelo provedor' }, { id: 'padrao', label: 'Padrão do provedor' }], s.providerFilter, (v) => { s.providerFilter = v; }, { empty: null }))),
           h('small', { style: { display: 'block', marginTop: '6px' } }, 'O filtro "mínimo" usa a configuração mais permissiva que cada provedor oferece oficialmente. As políticas de uso de cada provedor continuam valendo.'),
           h('div.row', { style: { marginTop: '12px' } }, h('button.btn.primary', { onclick: saveSettings }, 'Salvar padrões'))),
         card('Fila de processamento', '⏳',
           h('small', 'Quantas imagens cada provedor processa ao mesmo tempo (respeite os limites da sua conta).'),
           h('div.grid2', { style: { marginTop: '8px' } }, conc('gemini'), conc('openai'), conc('flux'), conc('mock'),
-            field('Google Veo (vídeos)', h('input', { type: 'number', min: 1, max: 10, value: s.concurrency.veo ?? 2, oninput: (e) => { s.concurrency.veo = Number(e.target.value) || 1; } })),
             field('Tentativas automáticas em caso de erro', h('input', { type: 'number', min: 1, max: 6, value: s.maxAttempts, oninput: (e) => { s.maxAttempts = Number(e.target.value) || 3; } }))),
           h('div.row', { style: { marginTop: '12px' } }, h('button.btn.primary', { onclick: saveSettings }, 'Salvar fila')))),
       h('div',
@@ -104,6 +101,5 @@ export async function renderSettings(root) {
         card('Custos estimados por imagem', '💸',
           h('small', 'Valores públicos aproximados em US$ (confira o painel do provedor; mudam com frequência).'),
           h('dl.kv', { style: { marginTop: '8px' } },
-            Object.entries(meta.pricing).filter(([k]) => k !== 'mock-v1').map(([k, p]) => [h('dt', k), h('dd', priceText(p))]),
-            Object.entries(meta.videoPricing).filter(([k]) => !k.startsWith('mock')).map(([k, p]) => [h('dt', k), h('dd', `vídeo: $${p.audio}/s com áudio · $${p.mute}/s sem`)]))))));
+            Object.entries(meta.pricing).filter(([k]) => k !== 'mock-v1').map(([k, p]) => [h('dt', k), h('dd', priceText(p))]))))));
 }

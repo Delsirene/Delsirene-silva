@@ -1,67 +1,8 @@
-// Janelas de: vídeo a partir da foto, textos para TikTok Shop, tirar fundo e detectar cores.
+// Janelas de: textos para TikTok Shop, tirar fundo e detectar cores.
 import { h, modal, toast, field, select, chips, store, fmtCost } from '../ui.js';
 import { GET, POST, imgThumb } from '../api.js';
 import { getMeta } from '../state.js';
 import { watchBatch } from './jobs.js';
-
-// ---------------- VÍDEO ----------------
-export async function openVideoModal(imageIds, { title } = {}) {
-  const meta = await getMeta();
-  const vp = meta.videoProviders;
-  const s = store.get('video', null) || { provider: 'veo', model_id: 'veo-3.1-fast-generate-001', duration: 8, resolution: '720p', aspect: '9:16', movement: 'girar', camera: 'iphone', audio: true, speech: '', userPrompt: '', variations: 1 };
-  const costEl = h('div.cost');
-  const box = h('div');
-  const results = h('div.gallery', { style: { marginTop: '12px' } });
-  const save = () => store.set('video', s);
-  const refresh = async () => {
-    save();
-    try {
-      const pv = await POST('/api/videos/preview', { params: s });
-      const n = imageIds.length * s.variations;
-      costEl.textContent = pv.cost ? `≈ US$ ${(pv.cost.usd * n).toFixed(2)} · R$ ${(pv.cost.brl * n).toFixed(2)} (${n} vídeo${n > 1 ? 's' : ''})` : '';
-    } catch { costEl.textContent = ''; }
-  };
-  const render = () => {
-    const prov = vp.find((p) => p.id === s.provider) || vp[0];
-    if (!prov.models.some((m) => m.id === s.model_id)) s.model_id = prov.models[0].id;
-    if (!prov.durations.includes(Number(s.duration))) s.duration = prov.durations.at(-1);
-    if (!prov.resolutions.includes(s.resolution)) s.resolution = prov.resolutions[0];
-    const modelSel = h('select', { onchange: (e) => { const [p, m] = e.target.value.split('|'); s.provider = p; s.model_id = m; render(); } },
-      vp.map((p) => h('optgroup', { label: p.label + (p.configured ? '' : ' (sem chave)') }, p.models.map((m) => h('option', { value: `${p.id}|${m.id}`, selected: p.id === s.provider && m.id === s.model_id }, m.label)))));
-    box.replaceChildren(
-      h('div.row', imageIds.slice(0, 8).map((id) => h('img', { src: imgThumb(id), style: { width: '54px', height: '72px', objectFit: 'cover', borderRadius: '10px' } })), imageIds.length > 8 ? h('small', `+${imageIds.length - 8}`) : null),
-      h('div.section-label', 'Movimento da modelo'), chips(meta.movements, s.movement, (v) => { s.movement = v; save(); }),
-      h('div.section-label', 'Câmera'), chips(meta.cameras, s.camera, (v) => { s.camera = v; save(); }),
-      field('Fala da modelo (opcional, em português)', h('textarea', { value: s.speech, style: { minHeight: '60px' }, placeholder: 'ex.: Gente, olha o caimento desse conjunto! Toca no carrinho.', oninput: (e) => { s.speech = e.target.value; save(); } })),
-      h('label.switch', { style: { margin: '6px 0' } }, h('input', { type: 'checkbox', checked: s.audio, onchange: (e) => { s.audio = e.target.checked; refresh(); } }), 'Gerar áudio (som ambiente e fala)'),
-      field('Direção extra (opcional)', h('input', { value: s.userPrompt, placeholder: 'ex.: termina sorrindo para a câmera', oninput: (e) => { s.userPrompt = e.target.value; save(); } })),
-      h('div.section-label', 'IA de vídeo'),
-      field('Provedor e modelo', modelSel),
-      !prov.configured ? h('div.warn-box', 'Cadastre a chave do Google Cloud (Vertex AI) em ', h('a', { href: '#/config', onclick: () => m.close() }, 'Ajustes'), ' para gerar vídeos reais.') : null,
-      h('div.grid3', { style: { marginTop: '8px' } },
-        field('Duração', select(prov.durations.map((d) => ({ id: String(d), label: `${d} s` })), String(s.duration), (v) => { s.duration = Number(v); refresh(); }, { empty: null })),
-        field('Formato', select(prov.aspects.map((a) => ({ id: a, label: a })), s.aspect, (v) => { s.aspect = v; save(); }, { empty: null })),
-        field('Resolução', select(prov.resolutions.map((r) => ({ id: r, label: r })), s.resolution, (v) => { s.resolution = v; save(); }, { empty: null }))),
-      field('Versões de cada foto', select([1, 2, 3].map((n) => ({ id: String(n), label: String(n) })), String(s.variations), (v) => { s.variations = Number(v); refresh(); }, { empty: null })),
-      h('div.info-box', { style: { marginTop: '10px' } }, 'A foto vira o primeiro quadro do vídeo. O app pede à IA que mantenha a peça idêntica do começo ao fim.'),
-      h('div.row', { style: { marginTop: '12px' } }, costEl, h('span.spacer'),
-        h('button.btn.primary', { onclick: start }, `🎬 Criar ${imageIds.length * s.variations > 1 ? `${imageIds.length * s.variations} vídeos` : 'vídeo'}`)),
-      results);
-    refresh();
-  };
-  async function start() {
-    try {
-      const { variations, ...params } = s;
-      const { batch } = await POST('/api/videos', { imageIds, params, variations, name: title || `Vídeos (${imageIds.length * variations})` });
-      toast('Vídeo na fila! Pode levar alguns minutos 🎬');
-      const holder = h('div', { style: { display: 'contents' } });
-      results.prepend(holder);
-      watchBatch(batch.id, holder);
-    } catch (e) { toast(e.message, 'err'); }
-  }
-  const m = modal('🎬 Criar vídeo a partir da foto', box, { wide: true });
-  render();
-}
 
 // ---------------- TEXTOS TIKTOK SHOP ----------------
 const COPY_FIELDS = [

@@ -14,7 +14,7 @@ test('todas as telas abrem sem erros e a geração aparece', { skip: !chromium &
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     page.on('pageerror', (e) => errors.push(e.message));
-    for (const r of ['criar', 'editar', 'lote', 'galeria', 'videos', 'biblioteca', 'config']) {
+    for (const r of ['criar', 'editar', 'lote', 'galeria', 'biblioteca', 'config']) {
       await page.goto(`${t.base}/#/${r}`);
       await page.waitForSelector('.page-head', { timeout: 8000 }).catch(async (e) => { throw new Error(r + ': ' + (await page.innerText('#view')).slice(0, 200) + ' ' + errors.join(';')); });
     }
