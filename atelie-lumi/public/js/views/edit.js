@@ -12,7 +12,7 @@ const TOOLS = [
   ['provador', '👗', 'Provador virtual'], ['cor', '🎨', 'Trocar cor'], ['modelo', '💁‍♀️', 'Trocar modelo'], ['ambiente', '🛋️', 'Trocar ambiente'],
   ['acessorios', '👜', 'Acessórios'], ['pose', '🤸‍♀️', 'Alterar pose'], ['angulo', '🔄', 'Frente/costas/lateral'], ['catalogo', '🧺', 'Catálogo sem modelo'],
   ['remover', '🧽', 'Remover objeto'], ['substituir', '🔁', 'Substituir objeto'], ['local', '🖌️', 'Editar área'], ['ampliar', '🔍', 'Ampliar resolução'],
-  ['anatomia', '🩹', 'Corrigir anatomia'], ['embalado', '🎁', 'Produto embalado'], ['video', '🎬', 'Preparar p/ vídeo'], ['livre', '✍️', 'Edição livre'],
+  ['fundo', '✂️', 'Tirar fundo'], ['anatomia', '🩹', 'Corrigir anatomia'], ['embalado', '🎁', 'Produto embalado'], ['video', '🎬', 'Preparar p/ vídeo'], ['livre', '✍️', 'Edição livre'],
 ];
 const MASK_TOOLS = ['remover', 'substituir', 'local'];
 
@@ -92,6 +92,10 @@ export async function renderEdit(root, id) {
       substituir: () => [h('div.info-box', '🖌️ Pinte sobre o objeto a substituir.'), inp('object', 'Objeto atual', 'o vaso'), inp('replacement', 'Trocar por', 'um buquê de peônias rosa')],
       local: () => [h('div.info-box', '🖌️ Pinte a área a editar. Fora dela, nada muda.'), area('instructions', 'O que fazer na área', 'ex.: alisar o amassado do tecido')],
       ampliar: () => [chips([{ id: 'local', label: 'Rápida e grátis (2×)' }, { id: 'ia', label: 'Com IA (re-renderizar em alta)' }], o.method || 'local', (v) => { o.method = v; }), h('small', 'A ampliação local não inventa detalhes; a com IA recria texturas finas usando o provedor escolhido (use resolução 4K no Gemini Pro).')],
+      fundo: () => [chips([{ id: 'local', label: '💻 No computador (grátis)' }, { id: 'ia', label: '🤖 IA da OpenAI' }], o.method || 'local', (v) => { o.method = v; }),
+        h('div.section-label', 'Novo fundo'),
+        chips([{ id: 'transparente', label: 'Transparente' }, { id: 'branco', label: 'Branco' }, { id: '#FCE1EC', label: 'Rosa pastel' }, { id: '#ECE3FB', label: 'Lavanda' }, { id: '#F4E8DA', label: 'Bege' }], o.background || 'transparente', (v) => { o.background = v; }),
+        h('label.switch', { style: { marginTop: '8px' } }, h('input', { type: 'checkbox', onchange: (e) => { o.shadow = e.target.checked; } }), 'Sombra suave')],
       anatomia: () => [inp('instructions', 'O que corrigir (opcional)', 'ex.: a mão esquerda tem dedos a mais')],
       embalado: () => [inp('packaging', 'Embalagem', 'dentro de uma caixa rosa com papel de seda e laço')],
       video: () => [area('instructions', 'Observações para o vídeo', 'ex.: deixar espaço acima da cabeça para texto')],

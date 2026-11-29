@@ -50,6 +50,20 @@ A arquitetura é plugável: para adicionar Replicate, fal.ai, Ideogram, Seedream
 `server/providers/novo.js` com `{ id, label, models, supportsMask, run() }`, registre-o em
 `server/providers/index.js` e adicione os preços em `pricing.js`.
 
+## Vídeo, textos, fundo e cores
+
+| Função | Como funciona | Custo |
+|---|---|---|
+| **Vídeo** | Google **Veo 3.1** pelo Vertex AI em *modo express* (só uma chave de API, sem projeto). Formato conferido no SDK oficial `@google/genai` 3.6: `predictLongRunning` + `fetchPredictOperation`, e o vídeo volta embutido na resposta | Veo 3.1 Fast ≈ US$ 0,15/s com áudio (8 s ≈ US$ 1,20 ≈ R$ 6,50); Veo 3.1 ≈ US$ 0,40/s |
+| **Textos TikTok Shop** | Gemini 2.5 Flash (ou GPT-4.1 mini) olhando a foto, com saída em JSON e regras de título | frações de centavo por texto |
+| **Tirar fundo** | `@imgly/background-removal-node` roda no computador (grátis, ~4 s). Se não instalar, usa GPT Image com fundo transparente | grátis / ≈ US$ 0,25 |
+| **Paleta** | k-means em espaço de cor Lab, sem o fundo (bordas), com nomes de cores do varejo brasileiro | grátis |
+
+Observações:
+- O **Sora (OpenAI)** foi descontinuado pela própria OpenAI em 24/09/2026, por isso não está no app.
+- Na versão 3 do SDK do Google, a geração de vídeo saiu da API do Gemini e ficou só no Vertex AI. Por isso o vídeo usa uma chave separada (Vertex AI).
+- A remoção de fundo local é uma dependência **opcional** (~280 MB). O arquivo `.npmrc` evita baixar a versão para placa de vídeo, que falha em muitos computadores.
+
 ## Custos estimados (US$ por imagem, tabela pública na época da implementação)
 
 | Modelo | Custo aproximado |
@@ -104,4 +118,6 @@ modelos descritas são sempre adultas.
 6. **Exportação:** ZIP por produto/cor/ambiente/ângulo, backup e importação em outra instalação. Testados.
 7. **Interface:** todas as telas abertas num navegador real (computador e celular), geração e edição com pincel pela interface, sem erros no console.
 
-Rode `npm test` a qualquer momento para conferir tudo (31 testes).
+8. **Vídeo, textos, fundo, paleta e campanhas:** formato do Veo (pedido, consulta, vídeo embutido, filtro), formato dos textos no Gemini e na OpenAI, limpeza do título, remoção de fundo real, detecção de cor e vídeos no backup e no ZIP. Testado.
+
+Rode `npm test` a qualquer momento para conferir tudo (42 testes).

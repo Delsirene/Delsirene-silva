@@ -258,3 +258,6 @@ pre.prompt { white-space: pre-wrap; font-family: inherit; font-size: .78rem; bac
   .actions-bar { bottom: calc(var(--nav-h) + 8px); padding: 12px 14px; }
   .actions-bar .btn.big { padding: 12px 20px; margin-top: 8px !important; }
 }
+
+@media (max-width: 900px) { .nav a { font-size: .6rem; padding: 6px 2px; } .nav a .ico { font-size: 1.2rem; } }
+.tile video { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -8,9 +8,10 @@ import { renderBatch } from './views/batch.js';
 import { renderGallery } from './views/gallery.js';
 import { renderLibrary } from './views/library.js';
 import { renderSettings } from './views/settings.js';
+import { renderVideos } from './views/videos.js';
 
 const view = document.getElementById('view');
-const ROUTES = { criar: renderStudio, editar: renderEdit, lote: renderBatch, galeria: renderGallery, biblioteca: renderLibrary, config: renderSettings };
+const ROUTES = { criar: renderStudio, editar: renderEdit, lote: renderBatch, galeria: renderGallery, biblioteca: renderLibrary, config: renderSettings, videos: renderVideos };
 
 async function route() {
   const [path, qs] = (location.hash.slice(2) || 'criar').split('?');

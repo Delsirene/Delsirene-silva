@@ -6,12 +6,15 @@ import { refSlots } from '../components/refs.js';
 import { pickEnvironments, coverStyle, envEmoji } from '../components/pickers.js';
 import { watchBatch } from '../components/jobs.js';
 import { aiControls } from './studio.js';
+import { openVideoModal, detectColors, colorChips } from '../components/extras.js';
+import { campaignBar } from '../components/campaigns.js';
 
 export function productEditor(product, onSaved) {
   const p = product ? structuredClone(product) : { name: '', data: { notes: '', refs: {}, colors: [{ name: 'Original', hex: '', original: true, refs: {} }] } };
   const d = p.data;
   d.refs ||= {}; d.colors ||= [];
   const colorsBox = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } });
+  const detected = h('div', { style: { marginBottom: '8px' } });
   const renderColors = () => colorsBox.replaceChildren(...d.colors.map((c, i) => h('div.card', { style: { padding: '12px' } },
     h('div.row', { style: { flexWrap: 'nowrap' } },
       h('input', { value: c.name, placeholder: 'Nome da cor', oninput: (e) => { c.name = e.target.value; } }),
@@ -25,7 +28,21 @@ export function productEditor(product, onSaved) {
     h('div.grid2', field('Nome do produto', h('input', { value: p.name, placeholder: 'Conjunto Lia', oninput: (e) => { p.name = e.target.value; } })),
       field('Observações (detalhes reais da peça)', h('input', { value: d.notes || '', placeholder: 'tecido canelado, sem bolsos', oninput: (e) => { d.notes = e.target.value; } }))),
     h('div.section-label', 'Fotos da peça'), refSlots(d.refs, () => {}, ['roupa', 'roupa_costas', 'roupa_lateral', 'roupa_detalhe']),
-    h('div.section-label', 'Cores'), colorsBox,
+    h('div.section-label', 'Cores'),
+    h('div.row', { style: { marginBottom: '8px' } }, h('button.btn.sm', { onclick: async (ev) => {
+      const first = d.refs.roupa?.[0];
+      if (!first) return toast('Envie primeiro a foto da peça (frente)', 'err');
+      ev.target.disabled = true;
+      try {
+        const colors = await detectColors(first);
+        detected.replaceChildren(h('small', 'Toque numa cor para adicionar:'), colorChips(colors, (c) => {
+          const orig = d.colors.find((x) => x.original);
+          if (orig && !orig.hex) { orig.hex = c.hex; if (!orig.name || orig.name === 'Original') orig.name = c.name; } else d.colors.push({ name: c.name, hex: c.hex, refs: {} });
+          renderColors(); toast(`${c.name} adicionada ✓`);
+        }));
+      } catch (e) { toast(e.message, 'err'); } finally { ev.target.disabled = false; }
+    } }, '🎨 Detectar cores da foto')),
+    detected, colorsBox,
     h('button.btn.sm', { style: { marginTop: '8px' }, onclick: () => { d.colors.push({ name: '', hex: '', refs: {} }); renderColors(); } }, '+ adicionar cor'),
     h('div.row', { style: { justifyContent: 'flex-end', marginTop: '14px' } }, h('button.btn.primary', {
       onclick: async () => {
@@ -159,7 +176,12 @@ export async function renderBatch(root) {
         h('span.spacer'),
         h('a.btn.sm', { href: fileUrl(`/api/batches/${b.id}/zip`) }, '⬇️ ZIP'),
         h('a.btn.sm.ok', { href: fileUrl(`/api/batches/${b.id}/zip?approved=1`) }, '⬇️ Só aprovadas'),
-        h('a.btn.sm.ghost', { href: `#/galeria?batch=${b.id}` }, 'Revisar')),
+        h('a.btn.sm.ghost', { href: `#/galeria?batch=${b.id}` }, 'Revisar'),
+        b.config?.kind !== 'video' ? h('button.btn.sm', { onclick: async () => {
+          const { images } = await GET(`/api/images?batch=${b.id}&review=aprovada&limit=200`);
+          if (!images.length) return toast('Aprove algumas imagens primeiro (Revisar → ✓ Aprovar)');
+          openVideoModal(images.map((i) => i.id), { title: `Vídeos · ${b.name}` });
+        } }, '🎬 Vídeos das aprovadas') : null),
       jobsBox);
     jobsBox.classList.add('hidden');
     return el;
@@ -167,7 +189,9 @@ export async function renderBatch(root) {
 
   render();
   loadList();
+  const bar = await campaignBar('batch', () => ({ batch: { modelIds: st.modelIds, envs: st.envs, views: st.views, poses: st.poses, variations: st.variations, base: st.base } }), () => renderBatch(root));
   root.replaceChildren(
+    bar,
     h('div.page-head', h('div', h('h1', 'Central de produção ', h('span.sparkle', '🎀')), h('p', 'Escolha cores, modelos, ambientes e ângulos — o Ateliê monta e gera todas as combinações.'))),
     h('div.studio', form, h('div.results', h('div.card', h('div.card-title', h('h3', h('span.dot', '📦'), 'Produções')), list))));
 }

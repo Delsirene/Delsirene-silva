@@ -183,6 +183,47 @@ pela IA a partir da foto original, e o lote recebe um aviso sobre isso.
 Formato de `data`: **ambiente** `{description, custom, refs[]}` · **modelo** `{attrs, refs[]}` ·
 **produto** `{notes, refs:{roupa…}, colors:[{name, hex, original, refs}]}` · **prompt** `{text}`.
 
+### Vídeos (Google Veo, a partir de fotos)
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/api/videos/preview` | `{params}` → prompt do vídeo e custo estimado |
+| POST | `/api/videos` | `{imageIds: [...], params, variations, name}` → lote com um vídeo por foto (aceita `?wait=1`) |
+| GET | `/api/videos` | Filtros `folder`, `batch`, `review`, `favorite=1`, `source` (ID da foto), `q`, `ids` |
+| GET | `/api/videos/:id` · `/file` (`?download=1`) | Metadados / MP4 |
+| PATCH / DELETE | `/api/videos/:id` | `{review, favorite, folder_id, note}` / excluir |
+| GET | `/api/videos/zip` | ZIP com os mesmos filtros |
+
+`params` do vídeo: `provider` (`veo` ou `mock-video`), `model_id` (`veo-3.1-fast-generate-001`, `veo-3.1-generate-001`, …),
+`duration` (4, 6 ou 8), `aspect` (`9:16` ou `16:9`), `resolution` (`720p`/`1080p`), `audio` (true/false),
+`movement` (`girar`, `maos_tecido`, `caminhar`, `espelho`, `costas`, `ajustar`, `sentar`, `detalhe`, `brisa`, `pose_troca`),
+`camera` (`fixa`, `iphone`, `aproximar`, `orbita`), `speech` (fala da modelo em português), `userPrompt`, `seed`.
+A foto vira o primeiro quadro (recortada no formato exato) e o prompt exige que a peça continue idêntica.
+O Veo é chamado pelo **Vertex AI em modo express** e precisa da chave `vertex` (Ajustes ou `VERTEX_API_KEY`).
+O ZIP de um lote (`/api/batches/:id/zip`) inclui os vídeos (.mp4) junto com as fotos.
+
+### Textos para TikTok Shop
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/api/copy` | `{imageId, productName, color, notes, sizes, price, tone (fofo/elegante/direto/amiga), provider (auto/gemini/openai/mock)}` → salva e devolve `item.data.texts` |
+| GET | `/api/copy?imageId=` | Textos já criados (de uma foto ou todos) |
+
+`texts` traz: `titulo` (até 120 caracteres, sem emojis nem palavras promocionais), `titulos_alternativos`, `descricao`,
+`destaques`, `legenda`, `hashtags`, `ganchos`, `roteiro` e `palavras_chave`. A IA é instruída a nunca inventar
+material, medidas ou detalhes que não estejam na foto ou nos dados informados.
+
+### Tirar fundo
+Use `POST /api/edit` com `tool: "fundo"` e `toolOptions: { method: "local" | "ia", background: "transparente" | "branco" | "#HEX", shadow: true|false }`.
+`local` roda no próprio computador, é grátis e preserva a pessoa e a peça pixel a pixel. `ia` usa a OpenAI.
+`GET /api/capabilities` → `{ localBackgroundRemoval: true|false }`.
+
+### Paleta de cores da peça
+| POST | `/api/palette` | `{assetId | imageId, count}` → `{colors: [{hex, name, percent}]}`, ignorando o fundo e com nomes em português (Lilás, Rosa bebê, Off-white…) |
+|---|---|---|
+
+### Campanhas
+Itens da biblioteca com `type: "campanha"` e `data: { studio: {...ajustes do Estúdio}, batch: { modelIds, envs, views, poses, variations, base }, notes }`.
+Use as rotas `/api/items` normalmente.
+
 ### Backup
 | GET | `/api/backup/export` | ZIP com banco, ajustes e todas as imagens (`?files=0` = só dados) |
 |---|---|---|

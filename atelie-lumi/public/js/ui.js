@@ -1,4 +1,11 @@
 // Pequenos utilitários de interface (sem framework).
+
+// replaceChildren/append/prepend nativos escrevem "null" na tela quando recebem itens vazios;
+// aqui eles passam a ignorar null/false e a aceitar listas aninhadas.
+for (const fn of ['replaceChildren', 'append', 'prepend']) {
+  const orig = Element.prototype[fn];
+  Element.prototype[fn] = function (...kids) { return orig.apply(this, kids.flat(Infinity).filter((k) => k != null && k !== false)); };
+}
 export function h(tag, attrs, ...kids) {
   const [name, ...cls] = tag.split('.');
   const [t, id] = name.split('#');
@@ -27,7 +34,7 @@ export function toast(msg, type = '') {
 
 export function modal(title, content, { wide = false, onClose } = {}) {
   const close = () => { bg.remove(); document.removeEventListener('keydown', esc); onClose?.(); };
-  const esc = (e) => e.key === 'Escape' && close();
+  const esc = (e) => { if (e.key !== 'Escape') return; const all = document.querySelectorAll('.modal-bg'); if (all[all.length - 1] === bg) close(); };
   const box = h('div.modal' + (wide ? '.wide' : ''), h('div.modal-head', h('h2', title), h('button.btn.icon.ghost', { onclick: close, title: 'Fechar' }, '✕')), content);
   const bg = h('div.modal-bg', { onclick: (e) => e.target === bg && close() }, box);
   document.body.append(bg);

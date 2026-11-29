@@ -5,6 +5,8 @@ import { getMeta, opts, providerModels } from '../state.js';
 import { refSlots } from '../components/refs.js';
 import { pickEnvironments, coverStyle, envEmoji } from '../components/pickers.js';
 import { watchBatch } from '../components/jobs.js';
+import { campaignBar, pick, STUDIO_KEYS } from '../components/campaigns.js';
+import { detectColors, colorChips } from '../components/extras.js';
 
 const MAIN_ASPECTS = ['9:16', '4:5', '1:1', '16:9'];
 
@@ -73,6 +75,7 @@ export async function renderStudio(root) {
   const changed = (rerender) => { s.promptOverride = null; save(); refreshPreview(); if (rerender) render(); };
 
   const form = h('div');
+  const colorBox = h('div');
   const results = h('div.gallery', { id: 'studioResults' });
   const resultsCard = h('div.card.results', h('div.card-title', h('h3', h('span.dot', '🖼️'), 'Resultados'), h('a.btn.sm.ghost', { href: '#/galeria' }, 'Ver galeria')),
     results);
@@ -138,6 +141,12 @@ export async function renderStudio(root) {
       h('div.grid2', field('Nome da peça', h('input', { value: s.product.name, placeholder: 'Conjunto Lia', oninput: (e) => { s.product.name = e.target.value; changed(); } })),
         field('Cor', h('div.row', { style: { flexWrap: 'nowrap' } }, h('input', { value: s.product.color.name, placeholder: 'rosa bebê', oninput: (e) => { s.product.color.name = e.target.value; changed(); } }),
           h('input', { type: 'color', value: s.product.color.hex || '#f6bfd3', oninput: (e) => { s.product.color.hex = e.target.value; changed(); } })))),
+      h('div.row', { style: { marginTop: '8px' } }, h('button.btn.sm', { onclick: async () => {
+        const first = s.refs.roupa?.[0];
+        if (!first) return toast('Envie a foto da peça em Referências primeiro', 'err');
+        const colors = await detectColors(first);
+        colorBox.replaceChildren(colorChips(colors, (c) => { s.product.color = { name: c.name.toLowerCase(), hex: c.hex }; changed(true); }));
+      } }, '🎨 Detectar cor da foto'), colorBox),
       h('label.switch', { style: { marginTop: '8px' } }, h('input', { type: 'checkbox', checked: !!s.product.recolor, onchange: (e) => { s.product.recolor = e.target.checked; changed(); } }), 'Recolorir a peça da foto para esta cor'),
       field('Observações da peça', h('input', { value: s.product.notes || '', placeholder: 'ex.: tecido canelado, cós alto com elástico', oninput: (e) => { s.product.notes = e.target.value; changed(); } })));
 
@@ -201,7 +210,9 @@ export async function renderStudio(root) {
   render();
   refreshPreview();
   for (const id of runs.slice(0, 6)) addRun(id, false);
+  const bar = await campaignBar('studio', () => ({ studio: pick(s, STUDIO_KEYS) }), () => renderStudio(root));
   root.replaceChildren(
     h('div.page-head', h('div', h('h1', 'Estúdio ', h('span.sparkle', '✨')), h('p', 'Fotos claras, naturais e delicadas — com fidelidade total à sua peça.'))),
+    bar,
     h('div.studio', form, resultsCard));
 }

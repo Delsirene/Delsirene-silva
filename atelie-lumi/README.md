@@ -12,7 +12,12 @@ O padrão são fotos claras, naturais e delicadas, com cara de iPhone e luz do d
 - **Fidelidade ao produto:** regras rígidas no prompt (não inventa bolsos, botões, zíperes…), aviso quando falta a foto das costas e **comparação lado a lado** entre o original e a imagem gerada, com checklist e aprovação ou rejeição.
 - **Produção em lote:** cores × modelos × ambientes × ângulos × poses viram uma fila automática, com custo estimado antes de começar, progresso, cancelamento, nova tentativa e **ZIP organizado** em `produto/cor/ambiente/ângulo` (todas ou só as aprovadas).
 - **Organização:** galeria permanente com pastas, busca, filtros, favoritas, seleção em massa e "reutilizar configuração" de qualquer imagem antiga.
-- **Backup:** exporta e importa tudo (banco + imagens) num ZIP.
+- **Vídeo da foto aprovada (Google Veo):** a foto vira o primeiro quadro, e você escolhe 10 movimentos de provador (girar, mãos no tecido, virar de costas…), a câmera e a fala da modelo em português. Dá para gerar de uma foto, das selecionadas na galeria ou de todas as aprovadas de uma produção. Os vídeos ficam na tela **Vídeos**.
+- **Textos para TikTok Shop:** título do produto, títulos alternativos, descrição, destaques, legenda, hashtags, ganchos para os 3 primeiros segundos e roteiro de fala. A IA não inventa material nem detalhes.
+- **Tirar fundo com um clique:** grátis no seu computador (preserva a peça pixel a pixel) ou com IA. O fundo pode ser transparente, branco ou de cor, com sombra suave opcional.
+- **Paleta de cores da peça:** detecta as cores da foto, ignorando o fundo, e dá nomes em português (Lilás, Rosa bebê, Off-white…). Um toque e a cor entra no produto.
+- **Campanhas:** salve um kit (modelos, ambientes, estilo, ângulos, IA) e aplique no Estúdio ou na Produção com um clique.
+- **Backup:** exporta e importa tudo (banco, imagens e vídeos) num ZIP.
 - **IA plugável:** Google Gemini, OpenAI e FLUX, com escolha de provedor, modelo, qualidade e resolução, e custo estimado em US$ e R$.
 - **API interna documentada** ([docs/API.md](docs/API.md)) para o Claude Code e o seu fluxo de vídeos.
 - **Instalável no celular** (adicione à tela inicial) e com a interface toda em português.
@@ -34,6 +39,7 @@ Abra **http://localhost:3333**. O terminal também mostra o endereço para abrir
    - Google Gemini (recomendado): https://aistudio.google.com/apikey
    - OpenAI: https://platform.openai.com/api-keys
    - FLUX / Black Forest Labs: https://dashboard.bfl.ai/
+   - **Vídeos (Google Veo):** no Google Cloud (https://console.cloud.google.com/vertex-ai), ative o Vertex AI em **modo express** e crie uma chave de API. Ela é diferente da chave do Gemini.
 2. Em **Criar**, envie a foto da peça, escolha modelo e ambiente e clique em **Gerar**.
 
 Quer testar sem gastar? Escolha o provedor **"Teste (simulado, sem IA)"**. Ele gera imagens de mentira para você treinar fila, lote, galeria e ZIP.

@@ -1,6 +1,6 @@
 // Acompanha um lote/geração na fila e mostra cada imagem conforme fica pronta.
 import { h, toast } from '../ui.js';
-import { GET, POST, imgThumb } from '../api.js';
+import { GET, POST, imgThumb, fileUrl } from '../api.js';
 import { openImage } from './lightbox.js';
 
 const ST = { pendente: 'Na fila', processando: 'Criando…', concluido: 'Pronta', erro: 'Erro', cancelado: 'Cancelada' };
@@ -20,6 +20,11 @@ export function watchBatch(batchId, container, { onDone, compact = false } = {})
   }
   function render(batch) {
     container.replaceChildren(...batch.jobs.map((j) => {
+      if (j.status === 'concluido' && j.video_id) {
+        return h('div.tile', { style: { cursor: 'default' } },
+          h('video', { src: fileUrl(`/api/videos/${j.video_id}/file`), controls: true, playsInline: true, preload: 'metadata', style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block', background: '#000' } }),
+          h('div.badges', j.warnings?.length ? h('span.badge.warn', '⚠️ aviso') : h('span'), h('span.badge', '🎬')));
+      }
       if (j.status === 'concluido' && j.image_id) {
         return h('div.tile', { draggable: true, ondragstart: (e) => e.dataTransfer.setData('text/lumi-image', j.image_id), onclick: () => openImage(j.image_id) },
           h('img', { src: imgThumb(j.image_id), loading: 'lazy' }),

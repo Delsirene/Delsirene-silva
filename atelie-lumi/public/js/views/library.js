@@ -6,8 +6,9 @@ import { refSlots } from '../components/refs.js';
 import { coverStyle, envEmoji } from '../components/pickers.js';
 import { watchBatch } from '../components/jobs.js';
 import { productEditor } from './batch.js';
+import { applyCampaign } from '../components/campaigns.js';
 
-const TABS = [['ambiente', '🛋️ Ambientes'], ['modelo', '💁‍♀️ Modelos'], ['produto', '🎁 Produtos'], ['prompt', '💭 Prompts']];
+const TABS = [['ambiente', '🛋️ Ambientes'], ['modelo', '💁‍♀️ Modelos'], ['produto', '🎁 Produtos'], ['campanha', '🎀 Campanhas'], ['prompt', '💭 Prompts']];
 
 export async function renderLibrary(root, query = {}) {
   const meta = await getMeta();
@@ -36,7 +37,8 @@ export async function renderLibrary(root, query = {}) {
       tab === 'ambiente' ? [h('button.btn.primary.sm', { onclick: inedito }, '✨ Criar ambientes inéditos'), h('button.btn.sm', { onclick: uploadEnv }, '📷 Enviar ambiente de referência'), h('button.btn.sm.ghost', { onclick: () => editEnv() }, '+ Novo')] : null,
       tab === 'modelo' ? h('button.btn.primary.sm', { onclick: () => editModel() }, '+ Nova modelo') : null,
       tab === 'produto' ? h('button.btn.primary.sm', { onclick: () => productEditor(null, load) }, '+ Novo produto') : null,
-      tab === 'prompt' ? h('button.btn.primary.sm', { onclick: () => editPrompt() }, '+ Novo prompt') : null)];
+      tab === 'prompt' ? h('button.btn.primary.sm', { onclick: () => editPrompt() }, '+ Novo prompt') : null,
+      tab === 'campanha' ? h('small', 'Crie campanhas pelo botão "♡ Salvar como campanha" no Estúdio ou na Produção.') : null)];
     if (tab === 'ambiente') rows.push(h('div', { style: { marginTop: '10px' } }, chips([{ id: '', label: 'Todos' }, ...Object.entries(meta.envCategories).map(([id, l]) => ({ id, label: `${envEmoji(id)} ${l}` }))], cat, (v) => { cat = v; renderGrid(); })));
     tools.replaceChildren(...rows);
   }
@@ -45,16 +47,22 @@ export async function renderLibrary(root, query = {}) {
     const list = items.filter((i) => (!cat || i.category === cat) && (!favOnly || i.favorite) && (!q || (i.name + JSON.stringify(i.data)).toLowerCase().includes(q)));
     grid.replaceChildren(...list.map((it, idx) => {
       const favBtn = h('button.fav', { title: 'Favoritar', onclick: async (e) => { e.stopPropagation(); it.favorite = !it.favorite; await PUT(`/api/items/${it.id}`, { favorite: it.favorite }); favBtn.textContent = it.favorite ? '♥' : '♡'; } }, it.favorite ? '♥' : '♡');
-      const icon = tab === 'ambiente' ? envEmoji(it.category) : tab === 'modelo' ? '💁‍♀️' : tab === 'produto' ? '🎁' : '💭';
+      const icon = tab === 'ambiente' ? envEmoji(it.category) : tab === 'modelo' ? '💁‍♀️' : tab === 'produto' ? '🎁' : tab === 'campanha' ? '🎀' : '💭';
       const firstRef = it.data?.refs?.[0] || it.data?.refs?.roupa?.[0];
       const cov = firstRef && typeof firstRef === 'string' ? coverStyle({ data: { refs: [firstRef] } }) : coverStyle({ data: {} }, idx);
       const desc = tab === 'ambiente' ? it.data.description : tab === 'modelo' ? Object.entries(it.data.attrs || {}).filter(([k]) => k !== 'accessories' && k !== 'proportions').map(([k, v]) => meta.options[k]?.find((o) => o.id === v)?.label).filter(Boolean).join(' · ')
-        : tab === 'produto' ? `${(it.data.colors || []).map((c) => c.name).join(', ')}` : it.data.text;
+        : tab === 'produto' ? `${(it.data.colors || []).map((c) => c.name).join(', ')}`
+        : tab === 'campanha' ? [it.data.studio ? 'Estúdio' : '', it.data.batch ? `Produção (${it.data.batch.envs?.length || 0} ambientes, ${it.data.batch.modelIds?.length || 0} modelos)` : '', it.data.notes || ''].filter(Boolean).join(' · ')
+        : it.data.text;
       const acts = {
         ambiente: [h('button.btn.sm.primary', { onclick: () => useInStudio({ environmentId: it.id, environment: null }) }, 'Usar'), h('button.btn.sm', { onclick: () => editEnv(it) }, 'Editar'), h('button.btn.sm.ghost', { onclick: () => previewEnv(it) }, '📸 Prévia')],
         modelo: [h('button.btn.sm.primary', { onclick: () => { const s = store.get('studio', {}) || {}; useInStudio({ modelId: it.id, model: { ...(s.model || {}), ...it.data.attrs } }); } }, 'Usar'), h('button.btn.sm', { onclick: () => editModel(it) }, 'Editar')],
         produto: [h('a.btn.sm.primary', { href: '#/lote' }, 'Produzir'), h('button.btn.sm', { onclick: () => productEditor(it, load) }, 'Editar')],
         prompt: [h('button.btn.sm.primary', { onclick: () => useInStudio({ userPrompt: it.data.text }) }, 'Usar'), h('button.btn.sm', { onclick: () => editPrompt(it) }, 'Editar')],
+        campanha: [
+          it.data.studio ? h('button.btn.sm.primary', { onclick: () => { applyCampaign(it, 'studio'); location.hash = '#/criar'; toast('Campanha aplicada no Estúdio ✿'); } }, 'Estúdio') : null,
+          it.data.batch ? h('button.btn.sm.primary', { onclick: () => { applyCampaign(it, 'batch'); location.hash = '#/lote'; toast('Campanha aplicada na Produção 🎀'); } }, 'Produção') : null,
+          h('button.btn.sm', { onclick: async () => { const name = prompt('Nome da campanha:', it.name); if (name === null) return; const notes = prompt('Anotações (opcional):', it.data.notes || ''); await PUT(`/api/items/${it.id}`, { name, data: { ...it.data, notes: notes || '' } }); load(); } }, 'Editar')],
       }[tab];
       return h('div.lib-card', h('div.cover', { style: cov }, firstRef ? '' : icon, favBtn),
         h('div.body', h('b', it.name), h('small', desc || ''),
