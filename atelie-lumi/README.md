@@ -42,12 +42,25 @@ Abra **http://localhost:3333**. O terminal também mostra o endereço para abrir
 
 Quer testar sem gastar? Escolha o provedor **"Teste (simulado, sem IA)"**. Ele gera imagens de mentira para você treinar fila, lote, galeria e ZIP.
 
-## Usar de qualquer lugar (opcional)
+## Publicar na internet (abrir no celular de qualquer lugar)
 
-Para abrir no celular fora de casa, publique numa hospedagem com **disco persistente** (Render, Railway, Fly.io ou uma VPS):
-- Defina `APP_TOKEN` (uma senha longa) para proteger o app e a API.
-- Aponte `DATA_DIR` para o disco persistente.
-- Comando de início: `npm start`.
+O repositório já tem a receita pronta (`render.yaml`, na raiz) para a **Render**. Dá para fazer tudo pelo celular:
+
+1. Entre em **https://render.com** e crie a conta com **"Sign in with GitHub"**. Na primeira vez, autorize a Render a ver o repositório `delsirene-silva`.
+2. Toque em **New → Blueprint**, escolha o repositório `delsirene-silva` e o **branch** onde o Ateliê está (hoje, `claude/gifted-maxwell-gvxkbo`).
+3. A Render mostra o que vai criar: o site `atelie-lumi` e um disco de 5 GB para as fotos. Se quiser, cole as chaves de IA (`GEMINI_API_KEY` etc.). Também dá para cadastrar depois, pela tela Ajustes do app. Toque em **Apply**.
+4. Espere a publicação terminar (uns 3 a 5 minutos). O endereço aparece no topo, algo como `https://atelie-lumi.onrender.com`.
+5. Pegue sua **senha de acesso** em **atelie-lumi → Environment → `APP_TOKEN`** (toque no olho para ver). Ela foi criada aleatoriamente para você.
+6. Abra o endereço no celular, digite a senha e use **"Adicionar à tela de início"** para virar um app.
+
+**Custo da Render:** o plano gratuito apaga os arquivos, então a receita usa o plano **Starter** com disco permanente. São cerca de **US$ 7/mês + US$ 0,25 por GB de disco** (≈ US$ 8,25 ≈ R$ 45/mês com 5 GB). Confira os preços atuais na própria Render. Os créditos de IA são cobrados à parte, por cada provedor.
+
+**Bom saber:**
+- Online, o app **só abre com senha** e se recusa a iniciar se `APP_TOKEN` não estiver definida.
+- Para economizar memória no servidor, a remoção de fundo "no computador" não vai junto. No app publicado, **Tirar fundo usa a IA da OpenAI**. Para incluí-la, defina `INCLUIR_FUNDO_LOCAL=1` e use um plano com pelo menos 1 GB de RAM.
+- Cada atualização enviada ao branch é publicada sozinha.
+- Mesmo com o disco permanente, faça **Ajustes → Backup completo** de vez em quando.
+- Outras hospedagens (Railway, Fly.io, VPS): use o `Dockerfile` e monte um disco permanente em `/data`.
 
 ## Nunca perder nada
 

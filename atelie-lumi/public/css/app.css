@@ -259,3 +259,11 @@ pre.prompt { white-space: pre-wrap; font-family: inherit; font-size: .78rem; bac
   .actions-bar .btn.big { padding: 12px 20px; margin-top: 8px !important; }
 }
 
+
+/* ---------- Tela de entrada ---------- */
+.login-bg { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 18px;
+  background: radial-gradient(circle at 20% 10%, #FDE4EE, transparent 50%), radial-gradient(circle at 90% 30%, #ECE3FB, transparent 45%), var(--bg); }
+.login-card { width: min(380px, 100%); background: #fff; border-radius: 28px; box-shadow: var(--shadow-lg); padding: 30px 24px; text-align: center; display: flex; flex-direction: column; gap: 10px; animation: pop .3s; }
+.login-card h2 { margin: 0; font-size: 1.5rem; }
+.login-card p { margin: 0; }
+.login-err { color: var(--err); font-weight: 700; font-size: .85rem; min-height: 1em; }
