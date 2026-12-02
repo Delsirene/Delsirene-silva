@@ -303,12 +303,32 @@ function vInicio() {
   const rec = [['Melhor dia', s.bestDay, (k) => fmtD(k)], ['Melhor semana', s.bestWeek, (k) => 'semana de ' + fmtD(k)], ['Melhor mês', s.bestMonth, (k) => MESL[+k.slice(5) - 1] + '/' + k.slice(2, 4)]];
   const recCard = '<div class="card"><h2 style="margin-bottom:8px">🏆 Recordes</h2><div class="kpis" style="margin-top:0">' + rec.map(([l, b, f]) => '<div class="kpi"><div class="lbl">' + l + '</div><div class="num">' + (b ? esc(brl(b[1])) : '—') + '</div><small class="lbl">' + (b ? esc(f(b[0])) : 'ainda sem dados') + '</small></div>').join('') + '</div></div>';
   const dinheiro = '<div class="card"><h2 style="margin-bottom:8px">💳 Dinheiro de ' + MESL[s.m] + '</h2><div class="list">' +
-    '<div class="item"><span>💰</span><span>Recebido do TikTok</span><span class="num">' + esc(brl(s.recebidoMes)) + '</span></div>' +
+    '<div class="item"><span>🏦</span><span>Recebido esta semana (5 contas)</span><span class="num">' + esc(brl((semanasRecebidas(1)[0]?.ws === weekStart(today()) ? semanasRecebidas(1)[0].ok : 0))) + '</span></div>' +
+    '<div class="item"><span>💰</span><span>Recebido no mês</span><span class="num">' + esc(brl(s.recebidoMes)) + '</span></div>' +
     '<div class="item"><span>💸</span><span>Gastos do negócio</span><span class="num">− ' + esc(brl(s.gastosMes)) + '</span></div>' +
     '<div class="item"><span>✨</span><b>Lucro líquido</b><span class="num" style="color:' + (s.lucroMes >= 0 ? 'var(--ok)' : 'var(--err)') + '">' + esc(brl(s.lucroMes)) + '</span></div>' +
     (s.pendente ? '<div class="item"><span>⏳</span><span>Ainda vai cair (pendente)</span><span class="num" style="color:var(--warn)">' + esc(brl(s.pendente)) + '</span></div>' : '') + '</div></div>';
   const dates = '<div class="card"><h2 style="margin-bottom:10px">🗓️ Datas que vendem</h2><div class="dates">' + salesDates().map((d) => '<div class="dt"><span class="when">' + (d.faltam === 0 ? 'hoje' : 'em ' + d.faltam + ' dias') + '</span><b>' + esc(d.nome) + ' · ' + esc(fmtD(d.data)) + '</b><small>' + esc(d.tip) + '</small></div>').join('') + '</div></div>';
   return '<div class="grid"><div>' + hero + dates + '</div><div>' + metaCard + contasCard + dinheiro + recCard + '</div></div>';
+}
+function semanasRecebidas(n = 10) {
+  const by = {};
+  for (const p of pagamentos()) {
+    const w = weekStart(p.data);
+    by[w] = by[w] || { ws: w, ok: 0, pend: 0, per: {} };
+    if (p.status === 'pend') by[w].pend += p.valor; else by[w].ok += p.valor;
+    by[w].per[p.conta] = (by[w].per[p.conta] || 0) + p.valor;
+  }
+  return Object.values(by).sort((a, b) => b.ws.localeCompare(a.ws)).slice(0, n);
+}
+function cardSemanas() {
+  const W = semanasRecebidas(), atual = weekStart(today());
+  const max = Math.max(1, ...W.map((w) => w.ok + w.pend));
+  return '<div class="card"><div class="row" style="justify-content:space-between"><h2>🏦 Recebido por semana</h2><span class="pill">5 contas somadas</span></div>' +
+    (W.length ? '<div class="list" style="margin-top:6px">' + W.map((w) => '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><div><b>' + (w.ws === atual ? 'Esta semana' : 'Semana de ' + esc(fmtD(w.ws))) + '</b>' + (w.pend ? ' <span class="pill pend">' + esc(brl(w.pend)) + ' pendente</span>' : '') + '</div><span class="num" style="font-size:24px">' + esc(brl(w.ok + w.pend)) + '</span></div>' +
+      '<div class="stack" style="display:flex;height:10px;border-radius:999px;overflow:hidden;margin:8px 0 6px;background:var(--soft);width:' + Math.max(8, (w.ok + w.pend) / max * 100) + '%">' + cfg().contas.map((ct) => w.per[ct.id] ? '<i style="display:block;width:' + (w.per[ct.id] / (w.ok + w.pend) * 100) + '%;background:' + ct.cor + '"></i>' : '').join('') + '</div>' +
+      '<div class="row" style="gap:10px;font-size:13px;font-weight:600;color:var(--mute)">' + cfg().contas.map((ct) => '<span><span class="dot" style="background:' + ct.cor + '"></span> ' + ct.id + ' ' + esc(w.per[ct.id] ? brl(w.per[ct.id]) : '—') + '</span>').join('') + '</div></div>').join('') + '</div>'
+      : '<div class="empty">Toque em ＋ Lançar → <b>Pagamento da semana (5 contas)</b> para colocar o que caiu de cada conta e ver a soma.</div>') + '</div>';
 }
 function vGanhos() {
   const c = cfg(), [y, m] = F.mes.split('-').map(Number);
@@ -318,12 +338,12 @@ function vGanhos() {
   const s = stats(), nextPay = (() => { const d = parse(today()); while (d.getDay() !== c.diaPagamento) d.setDate(d.getDate() + 1); return iso(d); })();
   const meses = [...new Set([monthKey(today()), ...all('lanc').map((l) => monthKey(l.data))])].sort().reverse();
   const head = '<div class="card"><div class="row" style="justify-content:space-between"><div><div class="lbl">Próximo pagamento do TikTok</div><div class="num" style="font-size:24px">' + esc(fmtDL(nextPay)) + '</div></div><button class="btn sm ghost" data-act="diaPag">Mudar dia</button></div>' +
-    (pend.length ? '<div class="warn" style="margin-top:12px">⏳ ' + pend.length + ' pagamento(s) pendente(s), somando ' + esc(brl(s.pendente)) + '</div><div class="list" style="margin-top:6px">' + pend.map((p) => '<div class="item"><span class="dot" style="background:' + conta(p.conta).cor + '"></span><div><b>' + esc(brl(p.valor)) + '</b><br><small>' + esc(conta(p.conta).id + ' · @' + conta(p.conta).user) + ' · semana de ' + esc(fmtD(p.data)) + '</small></div><button class="btn sm ok" data-recebido="' + p.id + '">✓ Caiu</button></div>').join('') + '</div>' : '') + '</div>';
+    (pend.length ? '<div class="warn" style="margin-top:12px">⏳ ' + pend.length + ' pagamento(s) pendente(s), somando ' + esc(brl(s.pendente)) + '</div><div class="list" style="margin-top:6px">' + pend.map((p) => '<div class="item"><span class="dot" style="background:' + conta(p.conta).cor + '"></span><div><b>' + esc(brl(p.valor)) + '</b><br><small>' + esc(conta(p.conta).id + ' · @' + conta(p.conta).user) + ' · pagamento de ' + esc(fmtD(p.data)) + '</small></div><button class="btn sm ok" data-recebido="' + p.id + '">✓ Caiu</button></div>').join('') + '</div>' : '') + '</div>';
   const filtros = '<div class="card"><div class="row"><select data-f="mes" style="width:auto">' + meses.map((mk) => '<option value="' + mk + '"' + (mk === F.mes ? ' selected' : '') + '>' + MESL[+mk.slice(5) - 1] + ' ' + mk.slice(0, 4) + '</option>').join('') + '</select>' +
     '<button class="chip" data-fconta="" aria-pressed="' + (!F.conta) + '">Todas</button>' + c.contas.map((ct) => '<button class="chip" data-fconta="' + ct.id + '" aria-pressed="' + (F.conta === ct.id) + '"><span class="dot" style="background:' + ct.cor + '"></span>' + ct.id + '</button>').join('') + '</div>' +
     '<div class="kpis"><div class="kpi"><div class="lbl">Comissões</div><div class="num">' + esc(brl(sum(L.filter((l) => l.tipo === 'dia')))) + '</div></div><div class="kpi"><div class="lbl">Pagamentos recebidos</div><div class="num">' + esc(brl(sum(L.filter((l) => l.tipo === 'pag' && l.status !== 'pend')))) + '</div></div></div></div>';
   const lista = '<div class="card"><h2 style="margin-bottom:6px">Lançamentos</h2>' + (L.length ? '<div class="list">' + L.map((l) => { const ct = conta(l.conta); return '<div class="item"><span class="dot" style="background:' + ct.cor + '"></span><div><b>' + (l.tipo === 'pag' ? 'Pagamento semanal' : 'Comissão do dia') + '</b> ' + (l.tipo === 'pag' ? '<span class="pill ' + (l.status === 'pend' ? 'pend' : 'ok') + '">' + (l.status === 'pend' ? 'pendente' : 'recebido') + '</span>' : '') + '<br><small>' + esc(fmtD(l.data)) + ' · ' + esc(ct.id + ' @' + ct.user) + (l.nota ? ' · ' + esc(l.nota) : '') + '</small></div><div style="text-align:right"><div class="num">' + esc(brl(l.valor)) + '</div>' + (armed === 'lanc:' + l.id ? '<button class="btn sm no" data-del="lanc:' + l.id + '">Apagar mesmo</button>' : '<button class="btn sm ghost" data-arm="lanc:' + l.id + '">Apagar</button>') + '</div></div>'; }).join('') + '</div>' : '<div class="empty">Nenhum lançamento neste mês.</div>') + '</div>';
-  return '<div class="grid"><div>' + filtros + lista + '</div><div>' + head + '</div></div>';
+  return '<div class="grid"><div>' + filtros + lista + '</div><div>' + head + cardSemanas() + '</div></div>';
 }
 function vGastos() {
   const s = stats(), G = all('gas').sort((a, b) => b.data.localeCompare(a.data));
@@ -374,10 +394,13 @@ function openLancar(tipo) {
 function drawLancar() {
   const c = cfg(), t = L.tipo;
   const contasChips = (allowAll) => '<div class="row">' + c.contas.map((ct) => '<button class="chip" data-lconta="' + ct.id + '" aria-pressed="' + (L.conta === ct.id) + '"><span class="dot" style="background:' + ct.cor + '"></span>' + ct.id + ' @' + esc(ct.user) + '</button>').join('') + '</div>';
-  let body = '<div class="row" style="margin-bottom:12px">' + [['dia', '💰 Comissão do dia'], ['multi', '📋 Dia de todas as contas'], ['pag', '🏦 Pagamento semanal'], ['gas', '💸 Gasto'], ['prod', '👗 Produto']].map(([id, l]) => '<button class="chip" data-ltipo="' + id + '" aria-pressed="' + (t === id) + '">' + l + '</button>').join('') + '</div>' +
-    '<label class="f">' + (t === 'pag' ? 'Semana de / data do pagamento' : 'Data') + '<input type="date" id="l_data" value="' + esc(L.data) + '"></label>';
-  if (t === 'multi') {
-    body += '<div class="lbl" style="margin-top:12px">Comissão de hoje em cada conta</div>' + c.contas.map((ct) => '<label class="f" style="margin-top:8px"><span><span class="dot" style="background:' + ct.cor + '"></span> ' + ct.id + ' · @' + esc(ct.user) + '</span><input inputmode="decimal" data-multi="' + ct.id + '" value="' + esc(L.multi[ct.id] || '') + '" placeholder="0,00"></label>').join('');
+  let body = '<div class="row" style="margin-bottom:12px">' + [['dia', '💰 Comissão do dia'], ['multi', '📋 Dia de todas as contas'], ['pagmulti', '🏦 Pagamento da semana (5 contas)'], ['pag', '🏦 Pagamento de 1 conta'], ['gas', '💸 Gasto'], ['prod', '👗 Produto']].map(([id, l]) => '<button class="chip" data-ltipo="' + id + '" aria-pressed="' + (t === id) + '">' + l + '</button>').join('') + '</div>' +
+    '<label class="f">' + (t === 'pag' || t === 'pagmulti' ? 'Data do pagamento' : 'Data') + '<input type="date" id="l_data" value="' + esc(L.data) + '"></label>';
+  if (t === 'multi' || t === 'pagmulti') {
+    const tot = c.contas.reduce((a, ct) => a + parseMoney(L.multi[ct.id]), 0);
+    body += '<div class="lbl" style="margin-top:12px">' + (t === 'pagmulti' ? 'Quanto caiu de cada conta nesta semana' : 'Comissão do dia em cada conta') + '</div>' + c.contas.map((ct) => '<label class="f" style="margin-top:8px"><span><span class="dot" style="background:' + ct.cor + '"></span> ' + ct.id + ' · @' + esc(ct.user) + '</span><input inputmode="decimal" data-multi="' + ct.id + '" value="' + esc(L.multi[ct.id] || '') + '" placeholder="0,00"></label>').join('') +
+      '<div class="note" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><b>' + (t === 'pagmulti' ? 'Total da semana (5 contas)' : 'Total do dia') + '</b><span class="num" style="font-size:24px" id="multiTotal">' + esc(brl(tot)) + '</span></div>' +
+      (t === 'pagmulti' ? '<div class="lbl" style="margin-top:12px">Situação</div><div class="row"><button class="chip" data-lstatus="ok" aria-pressed="' + (L.status === 'ok') + '">✓ Já caiu</button><button class="chip" data-lstatus="pend" aria-pressed="' + (L.status === 'pend') + '">⏳ Pendente</button></div>' : '');
   } else if (t === 'gas') {
     body += '<div class="lbl" style="margin-top:12px">Categoria</div><div class="row">' + GASTO_CATS.map(([id, l]) => '<button class="chip" data-lcat="' + id + '" aria-pressed="' + (L.cat === id) + '">' + l + '</button>').join('') + '</div>' +
       '<label class="f" style="margin-top:10px">Descrição<input id="l_desc" value="' + esc(L.desc) + '" placeholder="ex.: ChatGPT Plus"></label>' +
@@ -388,7 +411,7 @@ function drawLancar() {
       '<label class="f" style="margin-top:10px">Peças vendidas<input inputmode="numeric" id="l_un" value="' + esc(L.un) + '" placeholder="0"></label>';
     if (t === 'pag') body += '<div class="lbl" style="margin-top:12px">Situação</div><div class="row"><button class="chip" data-lstatus="ok" aria-pressed="' + (L.status === 'ok') + '">✓ Já caiu</button><button class="chip" data-lstatus="pend" aria-pressed="' + (L.status === 'pend') + '">⏳ Pendente</button></div>';
   }
-  if (t !== 'multi') body += '<label class="f" style="margin-top:12px">' + (t === 'prod' ? 'Comissão dessa peça (R$)' : 'Valor (R$)') + '<input class="money" inputmode="decimal" id="l_valor" value="' + esc(L.valor) + '" placeholder="0,00"></label>';
+  if (t !== 'multi' && t !== 'pagmulti') body += '<label class="f" style="margin-top:12px">' + (t === 'prod' ? 'Comissão dessa peça (R$)' : 'Valor (R$)') + '<input class="money" inputmode="decimal" id="l_valor" value="' + esc(L.valor) + '" placeholder="0,00"></label>';
   body += '<label class="f" style="margin-top:10px">Anotação (opcional)<input id="l_nota" value="' + esc(L.nota || '') + '" placeholder="ex.: dia do vídeo viral"></label>' +
     '<div class="row" style="margin-top:16px"><button class="btn main" style="flex:1" data-act="salvarLanc">Salvar ✓</button><button class="btn ghost" data-close>Fechar</button></div>';
   $('#layer').innerHTML = '<div class="overlay" data-close><div class="sheet" role="dialog" aria-label="Lançar"><div class="hd"><h2>Lançar</h2><button class="btn sm ghost" data-close aria-label="Fechar">✕</button></div>' + body + '</div></div>';
@@ -409,10 +432,11 @@ async function salvarLanc() {
   grab();
   const before = stats(), t = L.tipo, now = Date.now();
   if (!L.data) return toast('Escolha a data');
-  if (t === 'multi') {
+  if (t === 'multi' || t === 'pagmulti') {
     const vals = Object.entries(L.multi).map(([k, x]) => [k, parseMoney(x)]).filter(([, x]) => x > 0);
     if (!vals.length) return toast('Coloque o valor de pelo menos uma conta');
-    for (const [k, x] of vals) await put('lanc', uid(), { tipo: 'dia', data: L.data, conta: k, valor: x, nota: L.nota || '', t: now });
+    for (const [k, x] of vals) await put('lanc', uid(), t === 'pagmulti' ? { tipo: 'pag', data: L.data, conta: k, valor: x, status: L.status, nota: L.nota || '', t: now } : { tipo: 'dia', data: L.data, conta: k, valor: x, nota: L.nota || '', t: now });
+    if (t === 'pagmulti') { $('#layer').innerHTML = ''; L = null; toast('Semana lançada: ' + brl(vals.reduce((a, [, x]) => a + x, 0)) + ' nas ' + vals.length + ' contas ✓'); render(); return; }
   } else {
     const valor = parseMoney(L.valor);
     if (!(valor > 0)) return toast('Coloque o valor');
@@ -469,7 +493,7 @@ document.addEventListener('click', async (ev) => {
   if (d.close !== undefined) { if (b.classList.contains('overlay') && ev.target !== b) return; $('#layer').innerHTML = ''; return; }
   if (d.tab) { go(d.tab); return; }
   if (d.view) { VIEW = d.view; render(); return; }
-  if (d.ltipo) { grab(); L.tipo = d.ltipo; drawLancar(); return; }
+  if (d.ltipo) { grab(); if (L.tipo !== d.ltipo) L.multi = {}; L.tipo = d.ltipo; drawLancar(); return; }
   if (d.lconta) { grab(); L.conta = d.lconta; drawLancar(); return; }
   if (d.lcat) { grab(); L.cat = d.lcat; drawLancar(); return; }
   if (d.lstatus) { grab(); L.status = d.lstatus; drawLancar(); return; }
@@ -494,6 +518,11 @@ document.addEventListener('change', async (ev) => {
   else if (d.cfg) { await setCfg({ [d.cfg]: t.value }); render(); }
   else if (d.cfgmoney) { await setCfg({ [d.cfgmoney]: parseMoney(t.value) || DEF_CFG[d.cfgmoney] }); render(); }
   else if (d.user !== undefined) { const contas = cfg().contas.map((c, i) => (i === +d.user ? { ...c, user: t.value.replace(/^@/, '').trim() } : c)); await setCfg({ contas }); toast('Conta atualizada ✓'); render(); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.dataset?.multi === undefined) return;
+  const tot = [...document.querySelectorAll('[data-multi]')].reduce((a, i) => a + parseMoney(i.value), 0);
+  const el = document.getElementById('multiTotal'); if (el) el.textContent = brl(tot);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') $('#layer').innerHTML = '';
