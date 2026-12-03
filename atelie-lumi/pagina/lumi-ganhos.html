@@ -267,6 +267,7 @@ function salesDates() {
 }
 
 // ---------- telas ----------
+let HJ = { data: today(), vals: {}, dirty: false };
 let TAB = 'inicio', VIEW = 'semanas', F = { conta: '', mes: monthKey(today()) }, armed = '';
 const TABS = [['inicio', '✨', 'Início'], ['ganhos', '💰', 'Ganhos'], ['gastos', '💸', 'Gastos'], ['produtos', '👗', 'Produtos'], ['mei', '🧾', 'MEI']];
 function renderTabs() {
@@ -283,6 +284,43 @@ function barChart(data, labelFn) {
     '<div class="stack" style="height:' + Math.max(1.5, w.total / max * 100) + '%">' + contas.map((c) => w.per[c.id] ? '<i style="height:' + (w.per[c.id] / w.total * 100) + '%;background:' + c.cor + '"></i>' : '').join('') + '</div>' +
     '<span class="d">' + esc(labelFn(w.ws)) + '</span></div>').join('') + '</div>' +
     '<div class="legend">' + contas.map((c) => '<span><i style="background:' + c.cor + '"></i>' + esc(c.id) + ' @' + esc(c.user) + '</span>').join('') + '</div>';
+}
+const moneyIn = (n) => (n ? n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
+function hojeSalvo(data) {
+  const C = comissoes().filter((x) => x.data === data);
+  return Object.fromEntries(cfg().contas.map((ct) => [ct.id, sum(C.filter((x) => x.conta === ct.id))]));
+}
+function cardHoje() {
+  const contas = cfg().contas, salvo = hojeSalvo(HJ.data);
+  const vals = Object.fromEntries(contas.map((ct) => [ct.id, HJ.dirty ? (HJ.vals[ct.id] ?? '') : moneyIn(salvo[ct.id])]));
+  const tot = contas.reduce((a, ct) => a + parseMoney(vals[ct.id]), 0);
+  const ontem = sum(comissoes().filter((x) => x.data === addDays(HJ.data, -1)));
+  const ehHoje = HJ.data === today();
+  return '<div class="card hero" id="cardHoje"><div class="row" style="justify-content:space-between"><h2>☀️ ' + (ehHoje ? 'Hoje' : esc(fmtDL(HJ.data))) + '</h2><input type="date" id="hj_data" value="' + esc(HJ.data) + '" style="width:auto" aria-label="Escolher o dia"></div>' +
+    '<p class="lbl" style="margin:4px 0 12px;font-weight:600">Coloque quanto cada conta fez ' + (ehHoje ? 'hoje' : 'neste dia') + '. A soma aparece na hora.</p>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">' + contas.map((ct) => '<label class="f"><span><span class="dot" style="background:' + ct.cor + '"></span> ' + ct.id + ' · @' + esc(ct.user) + '</span><input class="money" style="font-size:20px;padding:8px 12px" inputmode="decimal" data-hoje="' + ct.id + '" value="' + esc(vals[ct.id]) + '" placeholder="0,00"></label>').join('') + '</div>' +
+    '<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:14px"><div><div class="lbl">Soma ' + (ehHoje ? 'de hoje' : 'do dia') + ' (5 contas)</div><div class="big num" id="hojeTotal">' + esc(brl(tot)) + '</div><div class="lbl" style="font-weight:600">' + (ehHoje ? 'Ontem' : 'Dia anterior') + ': ' + esc(brl(ontem)) + '</div></div>' +
+    '<button class="btn main" data-act="salvarHoje" id="btnHoje">' + (HJ.dirty ? 'Salvar o dia ✓' : 'Salvo ✓') + '</button></div></div>';
+}
+async function salvarHoje() {
+  const data = HJ.data, contas = cfg().contas, now = Date.now();
+  document.querySelectorAll('[data-hoje]').forEach((i) => { HJ.vals[i.dataset.hoje] = i.value; });
+  const before = stats();
+  for (const ct of contas) {
+    const novo = parseMoney(HJ.vals[ct.id]);
+    const antigos = comissoes().filter((x) => x.data === data && x.conta === ct.id);
+    if (antigos.length === 1 && antigos[0].valor === novo) continue;
+    for (const a of antigos) await del('lanc', a.id);
+    if (novo > 0) await put('lanc', uid(), { tipo: 'dia', data, conta: ct.id, valor: novo, nota: '', t: now });
+  }
+  HJ.dirty = false; HJ.vals = {};
+  const after = stats();
+  const metaBatida = cfg().metaMes && before.mes < cfg().metaMes && after.mes >= cfg().metaMes;
+  const recorde = after.bestDay && (!before.bestDay || after.bestDay[1] > before.bestDay[1]) && Object.keys(after.byDay).length > 1;
+  if (metaBatida) { celebrate(); toast('🎉 Meta do mês batida! Parabéns!'); }
+  else if (recorde) { celebrate(); toast('🏆 Novo recorde de dia: ' + brl(after.bestDay[1]) + '!'); }
+  else toast('Dia salvo: ' + brl(sum(comissoes().filter((x) => x.data === data))) + ' ✓');
+  render();
 }
 function vInicio() {
   const s = stats(), c = cfg(), contas = c.contas;
@@ -309,7 +347,7 @@ function vInicio() {
     '<div class="item"><span>✨</span><b>Lucro líquido</b><span class="num" style="color:' + (s.lucroMes >= 0 ? 'var(--ok)' : 'var(--err)') + '">' + esc(brl(s.lucroMes)) + '</span></div>' +
     (s.pendente ? '<div class="item"><span>⏳</span><span>Ainda vai cair (pendente)</span><span class="num" style="color:var(--warn)">' + esc(brl(s.pendente)) + '</span></div>' : '') + '</div></div>';
   const dates = '<div class="card"><h2 style="margin-bottom:10px">🗓️ Datas que vendem</h2><div class="dates">' + salesDates().map((d) => '<div class="dt"><span class="when">' + (d.faltam === 0 ? 'hoje' : 'em ' + d.faltam + ' dias') + '</span><b>' + esc(d.nome) + ' · ' + esc(fmtD(d.data)) + '</b><small>' + esc(d.tip) + '</small></div>').join('') + '</div></div>';
-  return '<div class="grid"><div>' + hero + dates + '</div><div>' + metaCard + contasCard + dinheiro + recCard + '</div></div>';
+  return cardHoje() + '<div class="grid"><div>' + hero + dates + '</div><div>' + metaCard + contasCard + dinheiro + recCard + '</div></div>';
 }
 function semanasRecebidas(n = 10) {
   const by = {};
@@ -493,6 +531,7 @@ document.addEventListener('click', async (ev) => {
   if (d.close !== undefined) { if (b.classList.contains('overlay') && ev.target !== b) return; $('#layer').innerHTML = ''; return; }
   if (d.tab) { go(d.tab); return; }
   if (d.view) { VIEW = d.view; render(); return; }
+  if (d.act === 'salvarHoje') { salvarHoje(); return; }
   if (d.ltipo) { grab(); if (L.tipo !== d.ltipo) L.multi = {}; L.tipo = d.ltipo; drawLancar(); return; }
   if (d.lconta) { grab(); L.conta = d.lconta; drawLancar(); return; }
   if (d.lcat) { grab(); L.cat = d.lcat; drawLancar(); return; }
@@ -514,10 +553,21 @@ document.addEventListener('click', async (ev) => {
 });
 document.addEventListener('change', async (ev) => {
   const t = ev.target, d = t.dataset;
+  if (t.id === 'hj_data' && t.value) { HJ = { data: t.value, vals: {}, dirty: false }; render(); return; }
   if (d.f) { F[d.f] = t.value; render(); }
   else if (d.cfg) { await setCfg({ [d.cfg]: t.value }); render(); }
   else if (d.cfgmoney) { await setCfg({ [d.cfgmoney]: parseMoney(t.value) || DEF_CFG[d.cfgmoney] }); render(); }
   else if (d.user !== undefined) { const contas = cfg().contas.map((c, i) => (i === +d.user ? { ...c, user: t.value.replace(/^@/, '').trim() } : c)); await setCfg({ contas }); toast('Conta atualizada ✓'); render(); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.dataset?.hoje !== undefined) {
+    if (!HJ.dirty) { document.querySelectorAll('[data-hoje]').forEach((i) => { HJ.vals[i.dataset.hoje] = i.value; }); HJ.dirty = true; }
+    HJ.vals[e.target.dataset.hoje] = e.target.value;
+    const tot = [...document.querySelectorAll('[data-hoje]')].reduce((a, i) => a + parseMoney(i.value), 0);
+    $('#hojeTotal').textContent = brl(tot);
+    const bt = $('#btnHoje'); if (bt) bt.textContent = 'Salvar o dia ✓';
+    return;
+  }
 });
 document.addEventListener('input', (e) => {
   if (e.target.dataset?.multi === undefined) return;
@@ -526,6 +576,7 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') $('#layer').innerHTML = '';
+  if (e.key === 'Enter' && e.target.dataset?.hoje !== undefined) { e.preventDefault(); salvarHoje(); return; }
   if (e.key === 'Enter' && e.target.closest('.sheet') && e.target.tagName === 'INPUT') { e.preventDefault(); $('[data-act="salvarLanc"],[data-act="askok"]')?.click(); }
 });
 
