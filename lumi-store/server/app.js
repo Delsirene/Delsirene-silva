@@ -152,13 +152,21 @@ export function createApp(opts = {}) {
     if (ck.ref) db.update('orders', order.id, { provider_ref: ck.ref });
     res.status(201).json({ order, checkoutUrl: ck.url, provider: ck.provider });
   }));
+  const lastCheck = new Map();
   app.get('/api/orders', auth.requireUser, (req, res) => res.json({ orders: db.all('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC', req.user.id) }));
   app.get('/api/orders/:id', auth.requireUser, wrap(async (req, res) => {
     let o = db.get('SELECT * FROM orders WHERE id = ? AND user_id = ?', req.params.id, req.user.id);
     if (!o) return res.status(404).json({ error: 'Pedido não encontrado.' });
     // ao voltar do Mercado Pago, confere o pagamento direto na API (caso o aviso ainda não tenha chegado)
-    if (o.status === 'pendente' && req.query.payment_id && pay.mode() === 'mercadopago') {
-      try { const p = await pay.fetchPayment(req.query.payment_id); if (p.orderId === o.id && p.status === 'approved' && p.amountCents >= o.total_cents) o = markPaid(o.id, 'mercadopago', p.id); } catch { /* o aviso confirma depois */ }
+    if (o.status === 'pendente' && pay.mode() === 'mercadopago' && o.provider === 'mercadopago') {
+      const last = lastCheck.get(o.id) || 0;
+      if (req.query.payment_id || Date.now() - last > 10e3) {
+        lastCheck.set(o.id, Date.now());
+        try {
+          const p = req.query.payment_id ? await pay.fetchPayment(req.query.payment_id) : await pay.findByOrder?.(o.id);
+          if (p && p.orderId === o.id && p.status === 'approved' && p.amountCents >= o.total_cents) o = markPaid(o.id, 'mercadopago', p.id);
+        } catch { /* o aviso confirma depois */ }
+      }
     }
     res.json({ order: o, paymentMode: pay.mode() });
   }));

@@ -14,7 +14,7 @@ export function createPayments({ settings }) {
       payer: { email: user.email, name: user.name || undefined },
       external_reference: order.id,
       statement_descriptor: (settings.get('store_name') || 'LUMI STORE').slice(0, 13),
-      back_urls: { success: `${baseUrl}/#/pedido/${order.id}`, pending: `${baseUrl}/#/pedido/${order.id}`, failure: `${baseUrl}/#/pedido/${order.id}` },
+      back_urls: { success: `${baseUrl}/pedido/${order.id}`, pending: `${baseUrl}/pedido/${order.id}`, failure: `${baseUrl}/pedido/${order.id}` },
       auto_return: 'approved',
       notification_url: `${baseUrl}/api/webhooks/mercadopago`,
     };
@@ -32,5 +32,14 @@ export function createPayments({ settings }) {
     return { id: String(p.id), status: p.status, orderId: p.external_reference, amountCents: Math.round(Number(p.transaction_amount) * 100), method: p.payment_method_id };
   }
 
-  return { mode, createCheckout, fetchPayment };
+  /** Procura o pagamento mais recente de um pedido (quando o aviso do Mercado Pago atrasa). */
+  async function findByOrder(orderId) {
+    const r = await fetch(`${MP}/v1/payments/search?external_reference=${encodeURIComponent(orderId)}&sort=date_created&criteria=desc`, { headers: { authorization: `Bearer ${token()}` } });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const p = (d.results || []).find((x) => x.status === 'approved') || d.results?.[0];
+    return p ? { id: String(p.id), status: p.status, orderId: p.external_reference, amountCents: Math.round(Number(p.transaction_amount) * 100) } : null;
+  }
+
+  return { mode, createCheckout, fetchPayment, findByOrder };
 }
