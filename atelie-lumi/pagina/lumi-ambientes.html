@@ -188,10 +188,12 @@ async function initStore() {
     const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
     const id = user ? await user.id() : null;
     if (db && id) {
-      store.db = db; store.base = 'data/users/' + id + '/ambientes';
-      const snap = await db.collection(store.base).get();
+      const base = 'data/users/' + id + '/app/ambientes';
+      const snap = await db.collection(base).get();
       const remote = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
-      store.salvos = { ...store.salvos, ...remote };
+      store.db = db; store.base = base;
+      for (const [k, v] of Object.entries(store.salvos)) if (!remote[k]) { try { await db.collection(base).doc(k).set(v); } catch {} remote[k] = v; }
+      store.salvos = remote; ls.set('salvos', remote);
       render();
     }
   } catch {}

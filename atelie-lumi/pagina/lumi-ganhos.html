@@ -165,14 +165,18 @@ async function initStore() {
     const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
     const id = user ? await user.id() : null;
     if (!db || !id) return;
-    store.db = db; store.base = 'data/users/' + id + '/';
-    let remoteAny = false;
+    // caminho de coleção com número ímpar de partes: data/users/<id>/ganhos/<colecao>
+    const base = 'data/users/' + id + '/ganhos/';
+    const remotos = {};
     for (const c of Object.keys(store.data)) {
-      const snap = await db.collection(store.base + c).get();
-      const remote = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
-      if (snap.size) remoteAny = true;
-      // envia ao banco o que estava só neste aparelho
-      for (const [k, v] of Object.entries(store.data[c])) if (!remote[k]) { try { await db.collection(store.base + c).doc(k).set(v); } catch {} remote[k] = v; }
+      const snap = await db.collection(base + c).get();
+      remotos[c] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+    }
+    store.db = db; store.base = base;
+    for (const c of Object.keys(store.data)) {
+      const remote = remotos[c];
+      // envia para a sua conta o que estava salvo só neste aparelho
+      for (const [k, v] of Object.entries(store.data[c])) if (!remote[k]) { try { await db.collection(base + c).doc(k).set(v); remote[k] = v; } catch { remote[k] = v; } }
       store.data[c] = remote; ls.set(c, remote);
     }
     render();

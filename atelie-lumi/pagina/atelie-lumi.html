@@ -157,10 +157,17 @@ async function initStore() {
     if (db && user) {
       const id = await user.id();
       if (id) {
-        store.db = db; store.base = 'data/users/' + id + '/'; store.mode = 'db';
+        const base = 'data/users/' + id + '/atelie/';
+        const remotos = {};
         for (const c of COLS) {
-          const snap = await db.collection(store.base + c).get();
-          store.cache[c] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+          const snap = await db.collection(base + c).get();
+          remotos[c] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+        }
+        store.db = db; store.base = base; store.mode = 'db';
+        for (const c of COLS) {
+          const local = ls.get('col.' + c, {}), remote = remotos[c];
+          for (const [k, v] of Object.entries(local)) if (!remote[k]) { try { await db.collection(base + c).doc(k).set(v); } catch {} remote[k] = v; }
+          store.cache[c] = remote; ls.set('col.' + c, remote);
         }
         return;
       }
@@ -171,12 +178,13 @@ async function initStore() {
 const all = (c) => Object.entries(store.cache[c] || {}).map(([id, v]) => ({ id, ...v }));
 async function put(c, id, obj) {
   store.cache[c] = { ...(store.cache[c] || {}), [id]: obj };
-  if (store.mode === 'db') { try { await store.db.collection(store.base + c).doc(id).set(obj); } catch (e) { toast('Não salvou: ' + (e?.code || 'erro')); } }
-  else ls.set('col.' + c, store.cache[c]);
+  ls.set('col.' + c, store.cache[c]);
+  if (store.mode === 'db') { try { await store.db.collection(store.base + c).doc(id).set(obj); } catch (e) { toast('Salvo só neste aparelho por enquanto'); } }
 }
 async function del(c, id) {
   const next = { ...(store.cache[c] || {}) }; delete next[id]; store.cache[c] = next;
-  if (store.mode === 'db') { try { await store.db.collection(store.base + c).doc(id).delete(); } catch {} } else ls.set('col.' + c, next);
+  ls.set('col.' + c, next);
+  if (store.mode === 'db') { try { await store.db.collection(store.base + c).doc(id).delete(); } catch {} }
 }
 const favs = () => store.cache.cfg?.fav || { envs: [], mods: [] };
 async function toggleFav(kind, id) { const f = favs(); const a = new Set(f[kind] || []); a.has(id) ? a.delete(id) : a.add(id); await put('cfg', 'fav', { ...f, [kind]: [...a] }); }
