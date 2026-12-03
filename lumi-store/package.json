@@ -1,0 +1,21 @@
+{
+  "name": "lumi-store",
+  "version": "1.0.0",
+  "description": "Lumi Store — loja feminina de produtos digitais (ZIP) com Pix/cartão, área da cliente e painel administrativo",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "private": true,
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "sharp": "^0.35.6"
+  }
+}
