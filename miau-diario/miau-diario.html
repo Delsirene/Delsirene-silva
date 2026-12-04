@@ -521,7 +521,10 @@ function openAlarme(rid) {
     '<div class="alert info"><span>🐾</span><span>' + esc(g?.nome || '') + ' · ' + esc(r.dose || '') + ' às <b>' + esc(r.horarios.join(', ')) + '</b>' + ((r.cadaDias || 1) > 1 ? ', a cada ' + r.cadaDias + ' dias' : ', todo dia') + (info.fim ? ', até ' + esc(fmtD(info.fim)) : ', sem data para acabar') + '. Ele avisa na hora e de novo 10 minutos depois.</span></div>' +
     '<ol style="padding-left:20px;margin:10px 0;line-height:1.7"><li>Toque em <b>Baixar alarme</b> e salve o arquivo.</li><li>Abra o arquivo (no app <b>Arquivos</b>, em Downloads, se não abrir sozinho).</li><li>Toque em <b>Adicionar todos</b>: pronto, ele entra no Calendário.</li></ol>' +
     '<p class="lbl" style="font-size:14px">💡 Para tocar mais alto: Ajustes do iPhone → Sons e Tato → <b>Alertas de Calendário</b> → escolha um som forte. Se mudar o horário ou a dose, apague os eventos antigos no Calendário e baixe de novo.</p>' +
-    '<button class="btn main" style="width:100%;margin-top:6px" data-baixaralarme="' + rid + '">⏰ Baixar alarme</button>');
+    '<button class="btn main" style="width:100%;margin-top:6px" data-baixaralarme="' + rid + '">⏰ Baixar alarme</button>' +
+    '<hr style="border:0;border-top:1.5px dashed var(--line);margin:18px 0"><h3>🔔 Despertador que toca até você desligar</h3><p style="margin:6px 0 10px;font-weight:600">Fale com a Siri (ou segure o botão lateral) e diga a frase. Ela cria o despertador no app <b>Relógio</b>:</p>' +
+    r.horarios.map((h) => { const [hh, mm] = h.split(':'); const frase = 'Criar alarme às ' + (+hh) + (mm !== '00' ? ' e ' + (+mm) : ' horas') + ' chamado remédio ' + r.nome + ' ' + (g?.nome || ''); return '<div class="alert info" style="align-items:center"><span>🗣️</span><span style="flex:1">“' + esc(frase) + '”</span><button class="btn sm" data-copiar="' + esc(frase) + '">Copiar</button></div>'; }).join('') +
+    '<p class="lbl" style="font-size:14px">Depois, no app Relógio, toque no alarme → <b>Repetir</b> → marque todos os dias' + ((r.cadaDias || 1) > 1 ? ' (o Relógio só repete por dia da semana, então para "a cada ' + r.cadaDias + ' dias" use o alarme do Calendário acima)' : '') + '. ' + (info.fim ? '⚠️ O Relógio não sabe quando o tratamento acaba: apague o alarme depois de ' + esc(fmtD(info.fim)) + '.' : '') + '</p>');
 }
 
 // ---------- alarme com o app aberto ----------
@@ -611,6 +614,7 @@ document.addEventListener('click', async (ev) => {
   if (d.delgato) { const id = d.delgato; for (const r of remedios(id)) await del('remedios', r.id); for (const e of eventos(id)) await del('eventos', e.id); await del('gatos', id); armed = ''; close(); GSEL = null; toast('Apagado'); go('gatos'); return; }
   if (d.ficha) { openFicha(d.ficha); return; }
   if (d.alarme) { openAlarme(d.alarme); return; }
+  if (d.copiar) { try { await navigator.clipboard.writeText(d.copiar); toast('Frase copiada 🗣️'); } catch { toast('Segure o texto para copiar'); } return; }
   if (d.baixaralarme) {
     const r = store.data.remedios[d.baixaralarme]; const nome = 'alarme-' + (r.nome + '-' + (gato(r.gato)?.nome || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';
     const ics = icsDoRemedio({ id: d.baixaralarme, ...r });
