@@ -349,7 +349,7 @@ function remCard(r) {
     (i.precisa != null && r.ativo ? '<div class="lbl" style="margin-top:2px">' + (i.falta ? '⚠️ Faltam ' + (i.precisa - (i.restantesDoses || 0)) + ' doses para terminar o tratamento' : '✓ Dá para terminar o tratamento') + '</div>' : '') : '';
   return '<div class="card" style="padding:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>💊 ' + esc(r.nome) + ' <span class="pill' + (r.ativo ? '' : ' ok') + '">' + (r.ativo ? 'em uso' : 'finalizado') + '</span></h3><div class="lbl" style="margin-top:4px">' + esc(g?.nome || '') + ' · ' + esc(r.dose || '') + ' · ' + esc((r.horarios || []).join(', ') || '') + ((r.cadaDias || 1) > 1 ? ' · a cada ' + r.cadaDias + ' dias' : '') + '</div>' +
     '<div class="lbl">' + (r.motivo ? 'Para: ' + esc(r.motivo) + ' · ' : '') + 'início ' + esc(fmtD(r.inicio)) + (i.fim ? ' · fim ' + esc(fmtD(i.fim)) : ' · uso contínuo') + ' · ' + i.dadas + ' doses dadas</div></div>' +
-    '<div class="row"><button class="btn sm ghost" data-editrem="' + r.id + '">Editar</button>' + (r.porDose > 0 ? '<button class="btn sm" data-repor="' + r.id + '">＋ Estoque</button>' : '') + '</div></div>' + estoque + (r.obs ? '<p class="lbl" style="margin:6px 0 0">📌 ' + esc(r.obs) + '</p>' : '') + '</div>';
+    '<div class="row">' + (r.ativo && r.horarios?.length ? '<button class="btn sm" data-alarme="' + r.id + '">⏰ Alarme</button>' : '') + '<button class="btn sm ghost" data-editrem="' + r.id + '">Editar</button>' + (r.porDose > 0 ? '<button class="btn sm" data-repor="' + r.id + '">＋ Estoque</button>' : '') + '</div></div>' + estoque + (r.obs ? '<p class="lbl" style="margin:6px 0 0">📌 ' + esc(r.obs) + '</p>' : '') + '</div>';
 }
 function vRemedios() {
   const rs = remedios(), ativos = rs.filter((r) => r.ativo), fins = rs.filter((r) => !r.ativo);
@@ -496,6 +496,51 @@ function openFicha(gid) {
   sheet('📋 Ficha de ' + gato(gid).nome, '<p class="lbl">Mostre na consulta ou mande para o veterinário.</p><pre class="ficha">' + esc(t) + '</pre><div class="row" style="margin-top:12px"><button class="btn main" data-copyficha="' + gid + '">📋 Copiar</button><button class="btn" data-baixarficha="' + gid + '">⬇️ Baixar .txt</button></div>');
 }
 
+// ---------- alarme no celular (arquivo de calendário .ics) ----------
+function icsDoRemedio(r) {
+  const g = gato(r.gato), info = remInfo(r);
+  const z = (s) => String(s).replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
+  const st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Miau Diario//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (const h of r.horarios) {
+    const [hh, mm] = h.split(':');
+    const titulo = '💊 ' + r.nome + ' · ' + (g?.nome || '') + (r.dose ? ' (' + r.dose + ')' : '');
+    L.push('BEGIN:VEVENT', 'UID:miau-' + r.id + '-' + hh + mm + '@miaudiario', 'DTSTAMP:' + st,
+      'DTSTART:' + r.inicio.replace(/-/g, '') + 'T' + hh + mm + '00', 'DURATION:PT10M',
+      'RRULE:FREQ=DAILY;INTERVAL=' + (r.cadaDias || 1) + (info.fim ? ';UNTIL=' + info.fim.replace(/-/g, '') + 'T235959' : ''),
+      'SUMMARY:' + z(titulo), 'DESCRIPTION:' + z('Hora do remédio de ' + (g?.nome || 'seu gatinho') + (r.obs ? '. ' + r.obs : '') + '. Marque a patinha no Miau Diário 🐾'),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:' + z(titulo), 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT10M', 'DESCRIPTION:' + z('Já deu? ' + titulo), 'END:VALARM', 'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.join('\r\n') + '\r\n';
+}
+function openAlarme(rid) {
+  const r = { id: rid, ...store.data.remedios[rid] }, g = gato(r.gato), info = remInfo(r);
+  sheet('⏰ Alarme de ' + r.nome, '<p style="margin-top:0;font-weight:700">Vou criar os alarmes no <b>Calendário do seu iPhone</b>: ele toca e mostra o aviso na tela, mesmo com o app fechado e o celular bloqueado.</p>' +
+    '<div class="alert info"><span>🐾</span><span>' + esc(g?.nome || '') + ' · ' + esc(r.dose || '') + ' às <b>' + esc(r.horarios.join(', ')) + '</b>' + ((r.cadaDias || 1) > 1 ? ', a cada ' + r.cadaDias + ' dias' : ', todo dia') + (info.fim ? ', até ' + esc(fmtD(info.fim)) : ', sem data para acabar') + '. Ele avisa na hora e de novo 10 minutos depois.</span></div>' +
+    '<ol style="padding-left:20px;margin:10px 0;line-height:1.7"><li>Toque em <b>Baixar alarme</b> e salve o arquivo.</li><li>Abra o arquivo (no app <b>Arquivos</b>, em Downloads, se não abrir sozinho).</li><li>Toque em <b>Adicionar todos</b>: pronto, ele entra no Calendário.</li></ol>' +
+    '<p class="lbl" style="font-size:14px">💡 Para tocar mais alto: Ajustes do iPhone → Sons e Tato → <b>Alertas de Calendário</b> → escolha um som forte. Se mudar o horário ou a dose, apague os eventos antigos no Calendário e baixe de novo.</p>' +
+    '<button class="btn main" style="width:100%;margin-top:6px" data-baixaralarme="' + rid + '">⏰ Baixar alarme</button>');
+}
+
+// ---------- alarme com o app aberto ----------
+let audio = null; const avisados = new Set();
+document.addEventListener('pointerdown', () => { if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } }, { once: true });
+function plim() {
+  if (!audio) return;
+  [0, .25, .5, 1.1, 1.35, 1.6].forEach((t, i) => { const o = audio.createOscillator(), v = audio.createGain(); o.type = 'sine'; o.frequency.value = [880, 1175, 1568][i % 3]; v.gain.setValueAtTime(.0001, audio.currentTime + t); v.gain.exponentialRampToValueAtTime(.3, audio.currentTime + t + .02); v.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + t + .22); o.connect(v).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .25); });
+}
+function checarHora() {
+  const n = new Date(), hm = pad(n.getHours()) + ':' + pad(n.getMinutes());
+  const agora = dosesDoDia().filter((x) => !x.feito && x.h === hm && !avisados.has(x.r.id + hm + today()));
+  if (!agora.length || F) return;
+  agora.forEach((x) => avisados.add(x.r.id + hm + today()));
+  plim(); try { navigator.vibrate?.([300, 150, 300]); } catch {}
+  sheet('⏰ Hora do remédio!', '<div style="text-align:center">' + catFace(gato(agora[0].r.gato)?.pelo || 'rosa', 90) + '</div>' + agora.map((x) => doseRow(x, today())).join('') + '<button class="btn ghost" style="width:100%;margin-top:10px" data-close>Depois</button>');
+}
+setInterval(checarHora, 20000);
+
 // ---------- gráfico de peso ----------
 function drawPeso() {
   const el = $('#pesoChart'); if (!el) return;
@@ -536,6 +581,7 @@ document.addEventListener('click', async (ev) => {
   if (d.gtab) { GTAB = d.gtab; render(); return; }
   if (d.tema) { await put('cfg', 'main', { ...cfg(), tema: d.tema }); applyTheme(); render(); toast('Tema trocado 🎨'); return; }
   if (d.dose) {
+    if (b.closest('.sheet')) close();
     const [rid, h, dia] = d.dose.split('|'); const r = store.data.remedios[rid];
     const e = all('eventos').find((x) => x.tipo === 'dose' && x.remedio === rid && x.data === dia && x.hora === h);
     if (e) { await del('eventos', e.id); if (r?.porDose) await put('remedios', rid, { ...r, estoque: (r.estoque || 0) + r.porDose }); toast('Dose desmarcada'); }
@@ -564,6 +610,15 @@ document.addEventListener('click', async (ev) => {
   if (d.delrem) { await del('remedios', d.delrem); for (const e of all('eventos').filter((x) => x.remedio === d.delrem)) await del('eventos', e.id); armed = ''; close(); toast('Remédio apagado'); render(); return; }
   if (d.delgato) { const id = d.delgato; for (const r of remedios(id)) await del('remedios', r.id); for (const e of eventos(id)) await del('eventos', e.id); await del('gatos', id); armed = ''; close(); GSEL = null; toast('Apagado'); go('gatos'); return; }
   if (d.ficha) { openFicha(d.ficha); return; }
+  if (d.alarme) { openAlarme(d.alarme); return; }
+  if (d.baixaralarme) {
+    const r = store.data.remedios[d.baixaralarme]; const nome = 'alarme-' + (r.nome + '-' + (gato(r.gato)?.nome || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';
+    const ics = icsDoRemedio({ id: d.baixaralarme, ...r });
+    const dl = await window.claude?.use?.('downloads');
+    if (dl) { try { await dl.save({ filename: nome, data: new Blob([ics], { type: 'text/calendar' }) }); toast('Agora abra o arquivo e toque em Adicionar todos ⏰'); } catch (e) { if (e?.code !== 'dismissed' && e?.code !== 'declined') toast('Não deu para baixar agora'); } }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = nome; a.click(); }
+    return;
+  }
   if (d.copyficha) { try { await navigator.clipboard.writeText(ficha(d.copyficha)); toast('Ficha copiada 📋'); } catch { toast('Segure o texto para copiar'); } return; }
   if (d.baixarficha) { const dl = await window.claude?.use?.('downloads'); const g = gato(d.baixarficha); if (!dl) { toast('Use o botão Copiar'); return; } try { await dl.save({ filename: 'ficha-' + g.nome.toLowerCase().replace(/\s+/g, '-') + '.txt', data: ficha(d.baixarficha) }); } catch {} return; }
   const a = d.act;
