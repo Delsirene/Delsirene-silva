@@ -1,0 +1,31 @@
+# Receita de publicação do Ateliê Lumi na Render (render.com → New → Blueprint).
+# Cria o site, um disco permanente de 5 GB para as fotos e uma senha de acesso aleatória.
+services:
+  - type: web
+    name: atelie-lumi
+    runtime: node
+    rootDir: atelie-lumi
+    plan: starter
+    region: virginia
+    buildCommand: npm run build:servidor
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: dados-atelie
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: APP_TOKEN
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: BFL_API_KEY
+        sync: false

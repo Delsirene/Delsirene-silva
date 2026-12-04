@@ -1,0 +1,29 @@
+{
+  "name": "atelie-lumi",
+  "version": "1.0.0",
+  "description": "Ateliê Lumi — estúdio de produção visual com IA para moda feminina, e-commerce e TikTok Shop",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\"",
+    "build:servidor": "npm ci && node scripts/enxugar.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "archiver": "^8.0.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "sharp": "^0.35.6"
+  },
+  "optionalDependencies": {
+    "@imgly/background-removal-node": "^1.4.5"
+  }
+}
