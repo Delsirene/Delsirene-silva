@@ -1,0 +1,10 @@
+{
+  "name": "Ateliê Lumi",
+  "short_name": "Lumi",
+  "lang": "pt-BR",
+  "start_url": "/#/criar",
+  "display": "standalone",
+  "background_color": "#FFF8F5",
+  "theme_color": "#FDE4EE",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

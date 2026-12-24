@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Confete Aniversários</title>
+<meta name="claude:search" content="Agenda de aniversários fofa e feminina: cadastre as datas, deixe uma mensagem de parabéns pronta para cada pessoa, veja quem faz aniversário hoje e nos próximos dias, conte os dias que faltam e a idade que a pessoa vai fazer. Tem alarme no calendário do celular, mensagens prontas de parabéns, ideias de presente e temas pastel para trocar. Parece um caderninho de aniversários kawaii com bolo desenhado e confete.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF6F9,#1D1519);--card:light-dark(#FFFFFF,#2A1F25);--soft:light-dark(#FFE3EE,#40263A);--soft2:light-dark(#F1E9FF,#30283F);
+--ink:light-dark(#4B2F3F,#F8E9F1);--mute:light-dark(#9A7C8C,#C4AEBB);--line:light-dark(#F6D9E5,#46313D);
+--main:light-dark(#E5568B,#F59BBE);--main2:light-dark(#F9C3D7,#6E3854);--acc:light-dark(#8E6BDB,#C7B2F2);--gold:light-dark(#F2B84B,#F5CF7E);
+--ok:light-dark(#3C9A6F,#8AD9B3);--ok2:light-dark(#E2F5EC,#1F3A2E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-tema=rosa]{color-scheme:light;--bg:#FFF6F9;--card:#FFF;--soft:#FFE3EE;--soft2:#F1E9FF;--ink:#4B2F3F;--mute:#9A7C8C;--line:#F6D9E5;--main:#E5568B;--main2:#F9C3D7;--acc:#8E6BDB}
+:root[data-tema=lavanda]{color-scheme:light;--bg:#F8F5FF;--card:#FFF;--soft:#EDE5FF;--soft2:#FFE6F0;--ink:#3E3159;--mute:#8A7FA6;--line:#E4DBF8;--main:#8B63DB;--main2:#D8C9F8;--acc:#E0679A}
+:root[data-tema=morango]{color-scheme:light;--bg:#FFF5F5;--card:#FFF;--soft:#FFE0E3;--soft2:#E6F5EA;--ink:#5A2A33;--mute:#A27A81;--line:#F8D6DA;--main:#E0405F;--main2:#F8BCC6;--acc:#3E9A6A}
+:root[data-tema=menta]{color-scheme:light;--bg:#F3FBF8;--card:#FFF;--soft:#DDF3E9;--soft2:#FFEAF1;--ink:#2D4A40;--mute:#7A978C;--line:#D3ECE1;--main:#3EA57C;--main2:#BDE6D2;--acc:#E0679A}
+:root[data-tema=pessego]{color-scheme:light;--bg:#FFF8F2;--card:#FFF;--soft:#FFE7D6;--soft2:#FFE6F0;--ink:#4D3426;--mute:#9F8473;--line:#F7DFCC;--main:#E77F4F;--main2:#F8D0B8;--acc:#D9669A}
+:root[data-tema=ceu]{color-scheme:light;--bg:#F4F8FF;--card:#FFF;--soft:#E1ECFC;--soft2:#FFE8F1;--ink:#2E3C57;--mute:#7D8AA5;--line:#D9E4F6;--main:#4F86D8;--main2:#C3D8F5;--acc:#E0679A}
+:root[data-tema=noite]{color-scheme:dark;--bg:#17131F;--card:#221C2D;--soft:#33284A;--soft2:#3A2534;--ink:#F2EAFB;--mute:#B3A6C8;--line:#3A3149;--main:#C2A3F5;--main2:#53437A;--acc:#F59BBE;--ok:#8AD9B3;--ok2:#1F3A2E}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.num{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,7vw,46px)}h2{font-size:22px}h3{font-size:18px}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+header{background:var(--soft);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:22px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
+header .wrap{position:relative}
+header p{margin:6px 0 0;color:var(--mute);font-weight:700}
+#bunting{position:absolute;left:0;right:0;top:0;width:100%;height:46px;pointer-events:none}
+.tabs{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+.tab[aria-current=true]{background:var(--card);color:var(--main)}
+main{padding-block:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:16px;margin-bottom:14px}
+.card>h2{margin-bottom:10px}
+.lbl{font-size:13px;font-weight:800;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;color:var(--mute)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--main)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+textarea{min-height:76px;resize:vertical}
+.btn{border:0;font:inherit;font-weight:800;font-size:15px;padding:10px 16px;border-radius:999px;cursor:pointer;background:var(--soft);color:var(--main);min-height:44px;display:inline-flex;gap:6px;align-items:center;justify-content:center;text-decoration:none}
+.btn.main{background:var(--main);color:#fff}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:13px;min-height:36px}
+.btn.no{background:#FDE6EC;color:#C43D63}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--main);color:var(--main)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:linear-gradient(140deg,var(--soft),var(--soft2));border:0;padding:20px}
+.hero .big{font-family:Fredoka,sans-serif;font-size:clamp(44px,12vw,72px);line-height:1;color:var(--main)}
+.hero .who{font-family:Fredoka,sans-serif;font-size:clamp(24px,6vw,34px);line-height:1.1}
+.hero svg{width:clamp(110px,30vw,170px);height:auto}
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:19px;color:#fff}
+.p{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1.5px dashed var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit;color:inherit}
+.p:last-child{border-bottom:0}
+.p b{display:block;font-size:17px}.p small{color:var(--mute);font-weight:700}
+.days{text-align:center;min-width:62px;background:var(--soft);border-radius:18px;padding:6px 8px;color:var(--main)}
+.days b{font-family:Fredoka,sans-serif;font-size:24px;line-height:1}.days small{display:block;font-size:11px;color:var(--main)}
+.days.today{background:var(--main);color:#fff}.days.today small{color:#fff}
+.pill{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--soft2);color:var(--acc);white-space:nowrap}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.month h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.empty{text-align:center;color:var(--mute);padding:20px 8px;font-weight:700}
+.msg{background:var(--bg);border:1.5px solid var(--line);border-radius:18px;padding:12px;margin-bottom:8px;white-space:pre-wrap}
+.gift{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0}
+.gift input[type=checkbox]{width:22px;height:22px;accent-color:var(--main)}
+.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.tema{border:2px solid var(--line);border-radius:20px;padding:10px;cursor:pointer;background:var(--card);font:inherit;font-weight:800;color:var(--ink);text-align:center;min-height:44px}
+.tema i{display:block;height:36px;border-radius:12px;margin-bottom:6px}
+.tema[aria-pressed=true]{border-color:var(--main)}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:45;width:62px;height:62px;border-radius:50%;border:0;background:var(--main);color:#fff;font-size:32px;cursor:pointer;box-shadow:0 12px 26px -10px var(--main)}
+.tabbar{display:none}
+.overlay{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(6px);display:grid;place-items:end center;padding:10px}
+.sheet{background:var(--card);border:1.5px solid var(--line);border-radius:28px;padding:18px;width:min(560px,100%);max-height:calc(100svh - 20px);overflow:auto;margin-bottom:env(safe-area-inset-bottom,0px)}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:80;max-width:calc(100vw - 32px);text-align:center}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.tabs{display:none}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1.5px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around}
+.tabbar button{border:0;background:transparent;font:inherit;font-size:11px;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:14px;flex:1;min-height:48px}
+.tabbar button span{font-size:20px;line-height:1}
+.tabbar button[aria-current=true]{color:var(--main);background:var(--soft)}}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:701px){.fab{bottom:28px}body{padding-bottom:40px}#toast{bottom:100px}}
+</style>
+</head>
+<body>
+<header>
+  <svg id="bunting" aria-hidden="true"></svg>
+  <div class="wrap" style="padding-top:26px">
+    <h1>Confete</h1>
+    <p id="sub">Os aniversários de quem você ama, num lugar só</p>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<button class="fab" data-act="nova" aria-label="Adicionar aniversário">＋</button>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="toast" hidden></div>
+<div id="layer"></div>
+
+<script>
+{
+// ---------- utilidades ----------
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const pad = (n) => String(n).padStart(2, '0');
+const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const hoje0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const ls = { get(k, d) { try { const v = localStorage.getItem('confete.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('confete.' + k, JSON.stringify(v)); } catch {} } };
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+const CORES = ['#E5568B', '#8E6BDB', '#3EA57C', '#E77F4F', '#4F86D8', '#D9669A', '#B07CC6', '#E0A040'];
+const cor = (s) => CORES[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES.length];
+const ini = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const avatar = (p) => '<span class="av" style="background:' + cor(p.nome) + '">' + esc(ini(p.nome)) + '</span>';
+
+// ---------- datas ----------
+function proximo(p) {
+  const h = hoje0(); let y = h.getFullYear();
+  const mk = (yy) => { const bis = (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0; const d = (p.mes === 2 && p.dia === 29 && !bis) ? 28 : p.dia; return new Date(yy, p.mes - 1, d); };
+  let d = mk(y); if (d < h) d = mk(++y);
+  const dias = Math.round((d - h) / 864e5);
+  const idade = p.ano ? d.getFullYear() - p.ano : null;
+  return { d, dias, idade };
+}
+const quando = (n) => n === 0 ? 'hoje!' : n === 1 ? 'amanhã' : 'em ' + n + ' dias';
+const fmtData = (p) => p.dia + ' de ' + MES[p.mes - 1] + (p.ano ? ' de ' + p.ano : '');
+const SIGNOS = [[1, 20, 'Capricórnio'], [2, 19, 'Aquário'], [3, 21, 'Peixes'], [4, 20, 'Áries'], [5, 21, 'Touro'], [6, 21, 'Gêmeos'], [7, 23, 'Câncer'], [8, 23, 'Leão'], [9, 23, 'Virgem'], [10, 23, 'Libra'], [11, 22, 'Escorpião'], [12, 22, 'Sagitário'], [12, 32, 'Capricórnio']];
+function signoReal(p) { const idx = SIGNOS.findIndex(([m, d]) => p.mes === m && p.dia < d); if (idx >= 0) return SIGNOS[idx][2]; const n = SIGNOS.findIndex(([m]) => m === p.mes); return SIGNOS[n + 1][2]; }
+
+// ---------- armazenamento: sua conta do Claude, com cópia neste aparelho ----------
+const COLS = ['pessoas', 'cfg'];
+const store = { db: null, base: '', data: {} };
+for (const c of COLS) store.data[c] = ls.get(c, {});
+async function initStore() {
+  try {
+    const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+    const id = user ? await user.id() : null;
+    if (!db || !id) return;
+    const base = 'data/users/' + id + '/confete/';
+    const rem = {};
+    for (const c of COLS) { const s = await db.collection(base + c).get(); if (s.metadata?.fromCache) return; rem[c] = Object.fromEntries(s.docs.map((d) => [d.id, { ...d.data() }])); }
+    store.db = db; store.base = base;
+    for (const c of COLS) {
+      for (const [k, v] of Object.entries(store.data[c])) if (!rem[c][k]) { try { await db.collection(base + c).doc(k).set(v); } catch {} rem[c][k] = v; }
+      store.data[c] = rem[c]; ls.set(c, rem[c]);
+    }
+    applyTheme(); render();
+  } catch {}
+}
+async function put(c, id, obj) {
+  store.data[c] = { ...store.data[c], [id]: obj }; ls.set(c, store.data[c]);
+  if (store.db) { try { await store.db.collection(store.base + c).doc(id).set(obj); } catch { toast('Salvo neste aparelho por enquanto'); } }
+}
+async function del(c, id) {
+  const n = { ...store.data[c] }; delete n[id]; store.data[c] = n; ls.set(c, n);
+  if (store.db) { try { await store.db.collection(store.base + c).doc(id).delete(); } catch {} }
+}
+const pessoas = () => Object.entries(store.data.pessoas || {}).map(([id, v]) => ({ id, ...v }));
+const pessoa = (id) => store.data.pessoas[id] ? { id, ...store.data.pessoas[id] } : null;
+const cfg = () => ({ tema: 'auto', avisoDias: 1, hora: '09:00', ...(store.data.cfg.main || {}) });
+const ordenadas = () => pessoas().map((p) => ({ p, n: proximo(p) })).sort((a, b) => a.n.dias - b.n.dias || a.p.nome.localeCompare(b.p.nome));
+const GRUPOS = ['Família', 'Amigas', 'Trabalho', 'Clientes', 'Escola', 'Outros'];
+
+// ---------- desenhos ----------
+function bolo(velas = 3) {
+  const v = Math.max(1, Math.min(5, velas));
+  const xs = Array.from({ length: v }, (_, i) => 100 + (i - (v - 1) / 2) * 22);
+  return '<svg viewBox="0 0 200 190" aria-hidden="true">' +
+    '<ellipse cx="100" cy="176" rx="82" ry="10" fill="var(--main2)" opacity=".6"/>' +
+    '<rect x="34" y="112" width="132" height="58" rx="16" fill="var(--card)" stroke="var(--main2)" stroke-width="3"/>' +
+    '<path d="M34 128 q16 14 33 0 q16 14 33 0 q16 14 33 0 q16 14 33 0" fill="none" stroke="var(--main)" stroke-width="7" stroke-linecap="round"/>' +
+    '<rect x="50" y="74" width="100" height="44" rx="14" fill="var(--soft)" stroke="var(--main2)" stroke-width="3"/>' +
+    '<path d="M50 88 q12 10 25 0 q12 10 25 0 q12 10 25 0 q12 10 25 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' +
+    [60, 92, 128, 148, 76, 112].map((x, i) => '<circle cx="' + x + '" cy="' + (150 + (i % 2) * 10) + '" r="3.5" fill="' + ['var(--acc)', 'var(--gold)', 'var(--main)'][i % 3] + '"/>').join('') +
+    xs.map((x, i) => '<rect x="' + (x - 4) + '" y="44" width="8" height="32" rx="3" fill="' + ['var(--acc)', 'var(--main)', 'var(--gold)'][i % 3] + '"/><path d="M' + x + ' 26 q9 12 0 18 q-9 -6 0 -18z" fill="var(--gold)"/>').join('') +
+    '<circle cx="80" cy="100" r="3" fill="var(--ink)"/><circle cx="120" cy="100" r="3" fill="var(--ink)"/><path d="M93 104 q7 6 14 0" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+    '<ellipse cx="72" cy="107" rx="6" ry="3.5" fill="var(--main)" opacity=".35"/><ellipse cx="128" cy="107" rx="6" ry="3.5" fill="var(--main)" opacity=".35"/></svg>';
+}
+function bunting() {
+  const s = $('#bunting'); const W = s.clientWidth; if (!W) return;
+  const n = Math.max(7, Math.round(W / 46)), step = W / n, cs = ['var(--main)', 'var(--acc)', 'var(--gold)', 'var(--main2)'];
+  let g = '<path d="M0 6 Q' + W / 2 + ' 26 ' + W + ' 6" stroke="var(--mute)" stroke-width="1.5" fill="none" opacity=".5"/>';
+  for (let i = 0; i < n; i++) { const x = i * step + step / 2, t = x / W, y = 6 + 20 * 4 * t * (1 - t) * 0.5 + 2; g += '<path d="M' + (x - 12) + ' ' + y + ' L' + (x + 12) + ' ' + y + ' L' + x + ' ' + (y + 20) + ' Z" fill="' + cs[i % 4] + '" opacity=".85"/>'; }
+  s.setAttribute('viewBox', '0 0 ' + W + ' 46'); s.innerHTML = g;
+}
+function confete() { const b = document.createElement('div'); b.className = 'confetti'; b.innerHTML = Array.from({ length: 46 }, (_, i) => '<i style="left:' + Math.random() * 100 + '%;background:' + ['#E5568B', '#8E6BDB', '#F2B84B', '#3EA57C', '#4F86D8'][i % 5] + ';animation-delay:' + Math.random() * .7 + 's"></i>').join(''); document.body.append(b); setTimeout(() => b.remove(), 3600); }
+
+// ---------- mensagens ----------
+const MSGS = [
+  (n) => 'Feliz aniversário, ' + n + '! 🎂 Que seu novo ciclo seja cheio de amor, saúde e muitas conquistas. Você merece tudo de mais lindo! 💗',
+  (n) => 'Parabéns, ' + n + '! 🎉 Hoje o dia é todinho seu. Que não faltem sorrisos, abraços apertados e motivos pra comemorar. Te desejo o mundo! ✨',
+  (n) => n + ', feliz vida! 🌸 Obrigada por existir e deixar tudo mais leve. Que Deus abençoe cada passo seu nesse novo ano. Muitas felicidades! 🥰',
+  (n) => 'Hoje é dia de festa! 🥳 Parabéns, ' + n + '! Que esse ano venha com saúde, paz, dinheiro no bolso e muitos sonhos realizados. Beijos! 💕',
+  (n) => 'Feliz aniversário, ' + n + '! 🎈 Curte muito o seu dia, você é especial demais. Conta sempre comigo! 💖',
+];
+
+// ---------- telas ----------
+let TAB = 'inicio', Q = '', G = '', armed = '', F = null;
+const TABS = [['inicio', '🎂', 'Início'], ['proximos', '⏳', 'Próximos'], ['meses', '📅', 'Meses'], ['pessoas', '💗', 'Pessoas'], ['ajustes', '🎀', 'Ajustes']];
+function linha(x) {
+  const { p, n } = x, h = n.dias === 0;
+  return '<button class="p" data-ver="' + p.id + '">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + n.d.getDate() + ' de ' + MES[n.d.getMonth()] + ' · ' + SEM[n.d.getDay()] + (n.idade != null ? ' · faz ' + n.idade + (n.idade === 1 ? ' ano' : ' anos') : '') + (p.grupo ? ' · ' + esc(p.grupo) : '') + (p.recado ? ' · 💌 pronta' : '') + '</small></span>' +
+    '<span class="days' + (h ? ' today' : '') + '">' + (h ? '<b>🎉</b><small>hoje</small>' : '<b>' + n.dias + '</b><small>' + (n.dias === 1 ? 'dia' : 'dias') + '</small>') + '</span></button>';
+}
+function vInicio() {
+  const L = ordenadas();
+  if (!L.length) return '<div class="card hero"><div><div class="who">Vamos começar?</div><p class="lbl" style="font-size:15px;margin:8px 0 12px">Adicione os aniversários de quem você ama. Você pode colar uma lista inteira de uma vez.</p><div class="row"><button class="btn main" data-act="nova">＋ Adicionar</button><button class="btn" data-act="importar">📋 Colar lista</button></div></div>' + bolo(3) + '</div>';
+  const hojeL = L.filter((x) => x.n.dias === 0), prox = L[0];
+  const hero = hojeL.length
+    ? '<div class="card hero"><div><div class="lbl">Hoje é dia de festa!</div><div class="who" style="margin:6px 0">' + hojeL.map((x) => esc(x.p.nome)).join(' e ') + '</div><p class="lbl" style="font-size:15px;margin:0 0 12px">' + hojeL.map((x) => x.n.idade != null ? esc(x.p.nome.split(' ')[0]) + ' faz ' + x.n.idade + ' anos' : '').filter(Boolean).join(' · ') + '</p>' + hojeL.filter((x) => x.p.recado).map((x) => '<div class="msg" style="background:var(--card);font-size:15px">💌 ' + esc(x.p.recado) + '</div>').join('') + '<div class="row">' + hojeL.map((x) => '<button class="btn main" data-msg="' + x.p.id + '">💌 Mandar parabéns' + (hojeL.length > 1 ? ' para ' + esc(x.p.nome.split(' ')[0]) : '') + '</button>').join('') + '</div></div>' + bolo(5) + '</div>'
+    : '<div class="card hero"><div><div class="lbl">Próximo aniversário</div><div class="who" style="margin:6px 0 2px">' + esc(prox.p.nome) + '</div><div class="big">' + prox.n.dias + '<span style="font-size:.4em"> ' + (prox.n.dias === 1 ? 'dia' : 'dias') + '</span></div><p class="lbl" style="font-size:15px;margin:4px 0 0">' + SEM[prox.n.d.getDay()] + ', ' + prox.n.d.getDate() + ' de ' + MES[prox.n.d.getMonth()] + (prox.n.idade != null ? ' · faz ' + prox.n.idade + ' anos' : '') + '</p></div>' + bolo(prox.n.idade ? Math.min(5, Math.ceil(prox.n.idade / 10)) : 3) + '</div>';
+  const semana = L.filter((x) => x.n.dias > 0 && x.n.dias <= 7), mes = L.filter((x) => x.n.dias > 7 && x.n.dias <= 31);
+  const presentes = L.filter((x) => x.n.dias <= 31 && (x.p.presentes || []).some((g) => !g.ok));
+  const mesAtual = hoje0().getMonth() + 1, doMes = pessoas().filter((p) => p.mes === mesAtual).length;
+  return hero + '<div class="grid"><div>' +
+    '<div class="card"><h2>🎈 Esta semana</h2>' + (semana.length ? semana.map(linha).join('') : '<div class="empty">Nenhum aniversário nos próximos 7 dias.</div>') + '</div>' +
+    '<div class="card"><h2>🗓️ Próximos 30 dias</h2>' + (mes.length ? mes.map(linha).join('') : '<div class="empty">Nada mais neste mês.</div>') + '</div></div><div>' +
+    '<div class="card"><h2>🎁 Presentes para comprar</h2>' + (presentes.length ? presentes.map((x) => '<div class="p" style="cursor:default">' + avatar(x.p) + '<span><b>' + esc(x.p.nome) + '</b><small>' + esc(x.p.presentes.filter((g) => !g.ok).map((g) => g.t).join(', ')) + '</small></span><button class="btn sm" data-ver="' + x.p.id + '">Ver</button></div>').join('') : '<div class="empty">Anote ideias de presente na ficha de cada pessoa.</div>') + '</div>' +
+    '<div class="card"><div class="row between"><h2>✨ Resumo</h2></div><div class="two" style="margin-top:8px"><div><div class="num" style="font-size:34px;color:var(--main)">' + pessoas().length + '</div><div class="lbl">aniversários guardados</div></div><div><div class="num" style="font-size:34px;color:var(--acc)">' + doMes + '</div><div class="lbl">em ' + MES[mesAtual - 1] + '</div></div></div></div>' +
+    '<div class="card"><h2>⏰ Alarme no celular</h2><p style="margin:0 0 10px;font-weight:600">Coloque todos os aniversários no Calendário do iPhone, com aviso no dia' + (cfg().avisoDias ? ' e ' + cfg().avisoDias + (cfg().avisoDias === 1 ? ' dia' : ' dias') + ' antes' : '') + '.</p><button class="btn main" data-act="alarme">⏰ Criar alarmes</button></div></div></div>';
+}
+function vProximos() {
+  const L = ordenadas().filter((x) => !G || x.p.grupo === G);
+  const grupos = [...new Set(pessoas().map((p) => p.grupo).filter(Boolean))];
+  const faixas = [['Hoje', (d) => d === 0], ['Próximos 7 dias', (d) => d > 0 && d <= 7], ['Próximos 30 dias', (d) => d > 7 && d <= 30], ['Até 3 meses', (d) => d > 30 && d <= 92], ['Mais para frente', (d) => d > 92]];
+  return '<div class="row between" style="margin-bottom:12px"><h2>Próximos aniversários</h2>' + (grupos.length ? '<div class="row"><button class="chip" data-grupo="" aria-pressed="' + !G + '">Todos</button>' + grupos.map((g) => '<button class="chip" data-grupo="' + esc(g) + '" aria-pressed="' + (G === g) + '">' + esc(g) + '</button>').join('') + '</div>' : '') + '</div>' +
+    (L.length ? faixas.map(([t, f]) => { const it = L.filter((x) => f(x.n.dias)); return it.length ? '<div class="card"><h3 style="margin-bottom:4px">' + t + ' <span class="pill">' + it.length + '</span></h3>' + it.map(linha).join('') + '</div>' : ''; }).join('') : '<div class="card empty">Nenhum aniversário ainda. Toque em ＋.</div>');
+}
+function vMeses() {
+  const m0 = hoje0().getMonth();
+  return '<h2 style="margin-bottom:12px">Aniversários por mês</h2><div class="months">' + Array.from({ length: 12 }, (_, i) => (m0 + i) % 12).map((m) => {
+    const it = pessoas().filter((p) => p.mes === m + 1).sort((a, b) => a.dia - b.dia);
+    return '<div class="card month"><h3><span>' + MES[m][0].toUpperCase() + MES[m].slice(1) + '</span><span class="pill">' + it.length + '</span></h3>' + (it.length ? it.map((p) => '<button class="p" data-ver="' + p.id + '" style="padding:7px 0">' + '<span class="days" style="min-width:44px;padding:4px"><b style="font-size:19px">' + p.dia + '</b></span><span><b style="font-size:16px">' + esc(p.nome) + '</b><small>' + esc(signoReal(p)) + (p.grupo ? ' · ' + esc(p.grupo) : '') + '</small></span><span></span></button>').join('') : '<div class="lbl" style="padding:6px 0">Ninguém ainda</div>') + '</div>';
+  }).join('') + '</div>';
+}
+function vPessoas() {
+  const q = Q.toLowerCase();
+  const L = pessoas().filter((p) => (!G || p.grupo === G) && (!q || (p.nome + ' ' + (p.apelido || '')).toLowerCase().includes(q))).sort((a, b) => a.nome.localeCompare(b.nome));
+  const grupos = [...new Set(pessoas().map((p) => p.grupo).filter(Boolean))];
+  return '<div class="card"><div class="row between"><h2>Pessoas</h2><div class="row"><button class="btn sm" data-act="importar">📋 Colar lista</button><button class="btn sm main" data-act="nova">＋ Adicionar</button></div></div>' +
+    '<input id="busca" placeholder="Buscar pelo nome…" value="' + esc(Q) + '" style="margin-top:12px" aria-label="Buscar">' +
+    (grupos.length ? '<div class="row" style="margin-top:10px"><button class="chip" data-grupo="" aria-pressed="' + !G + '">Todos</button>' + grupos.map((g) => '<button class="chip" data-grupo="' + esc(g) + '" aria-pressed="' + (G === g) + '">' + esc(g) + '</button>').join('') + '</div>' : '') +
+    '<div style="margin-top:8px">' + (L.length ? L.map((p) => linha({ p, n: proximo(p) })).join('') : '<div class="empty">Ninguém encontrado.</div>') + '</div></div>';
+}
+const TEMAS = [['auto', 'Automático', 'linear-gradient(135deg,#FFE3EE 50%,#33284A 50%)'], ['rosa', 'Rosa', 'linear-gradient(135deg,#FFE3EE,#E5568B)'], ['lavanda', 'Lavanda', 'linear-gradient(135deg,#EDE5FF,#8B63DB)'], ['morango', 'Morango', 'linear-gradient(135deg,#FFE0E3,#E0405F)'], ['menta', 'Menta', 'linear-gradient(135deg,#DDF3E9,#3EA57C)'], ['pessego', 'Pêssego', 'linear-gradient(135deg,#FFE7D6,#E77F4F)'], ['ceu', 'Céu', 'linear-gradient(135deg,#E1ECFC,#4F86D8)'], ['noite', 'Noite', 'linear-gradient(135deg,#33284A,#C2A3F5)']];
+function vAjustes() {
+  const c = cfg();
+  return '<div class="grid"><div><div class="card"><h2>🎨 Tema</h2><div class="temas">' + TEMAS.map(([id, n, g]) => '<button class="tema" data-tema="' + id + '" aria-pressed="' + (c.tema === id) + '"><i style="background:' + g + '"></i>' + n + '</button>').join('') + '</div></div>' +
+    '<div class="card"><h2>⏰ Alarmes</h2><div class="two"><label class="f">Avisar também antes<select id="cfgDias">' + [[0, 'só no dia'], [1, '1 dia antes'], [3, '3 dias antes'], [7, '1 semana antes']].map(([v, l]) => '<option value="' + v + '"' + (c.avisoDias === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label><label class="f">Horário do aviso<input type="time" id="cfgHora" value="' + esc(c.hora) + '"></label></div><button class="btn main" style="margin-top:12px" data-act="alarme">⏰ Criar alarmes de todos</button></div></div>' +
+    '<div><div class="card"><h2>📋 Cópia de segurança</h2><p class="lbl" style="font-size:14px">Copia a lista de aniversários em texto, para guardar ou colar em outro lugar.</p><button class="btn" data-act="backup">📋 Copiar lista</button></div>' +
+    '<div class="card"><h2>💗 Seus dados</h2><p class="lbl" style="font-size:14px">' + (store.db ? '🔒 Guardado na sua conta do Claude: só você vê, e aparece no celular e no computador.' : 'Guardando neste aparelho. Com login no Claude, fica guardado na sua conta.') + '</p></div></div></div>';
+}
+
+// ---------- folhas (formulários) ----------
+function sheet(title, html) { $('#layer').innerHTML = '<div class="overlay" data-close><div class="sheet" role="dialog" aria-label="' + esc(title) + '"><div class="hd"><h2>' + esc(title) + '</h2><button class="btn sm ghost" data-close aria-label="Fechar">✕</button></div>' + html + '</div></div>'; }
+const close = () => { $('#layer').innerHTML = ''; F = null; armed = ''; };
+const val = (id) => document.getElementById(id)?.value ?? '';
+function formPessoa(p) {
+  F = { id: p?.id, presentes: (p?.presentes || []).map((g) => ({ ...g })) };
+  const v = (k) => esc(p?.[k] ?? '');
+  sheet(p ? 'Editar ' + p.nome : 'Novo aniversário', '<label class="f">Nome<input id="f_nome" value="' + v('nome') + '" autocomplete="off"></label>' +
+    '<div class="two" style="margin-top:10px"><label class="f">Dia<select id="f_dia">' + Array.from({ length: 31 }, (_, i) => '<option' + ((p?.dia || 1) === i + 1 ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select></label><label class="f">Mês<select id="f_mes">' + MES.map((m, i) => '<option value="' + (i + 1) + '"' + ((p?.mes || hoje0().getMonth() + 1) === i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select></label>' +
+    '<label class="f">Ano (opcional, para saber a idade)<input id="f_ano" inputmode="numeric" value="' + v('ano') + '" placeholder="ex.: 1995"></label><label class="f">Grupo<select id="f_grupo"><option value="">—</option>' + GRUPOS.map((g) => '<option' + (p?.grupo === g ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></label>' +
+    '<label class="f">Apelido<input id="f_apelido" value="' + v('apelido') + '"></label><label class="f">WhatsApp (com DDD)<input id="f_zap" inputmode="tel" value="' + v('zap') + '" placeholder="ex.: 11 98765-4321"></label></div>' +
+    '<div class="two" style="margin-top:10px"><label class="f">Cor favorita<input id="f_corfav" value="' + v('corfav') + '"></label><label class="f">Tamanho de roupa / calçado<input id="f_tam" value="' + v('tam') + '" placeholder="ex.: M · 36"></label></div>' +
+    '<label class="f" style="margin-top:10px">Do que gosta<input id="f_gosta" value="' + v('gosta') + '" placeholder="ex.: chocolate, perfume doce, livros"></label>' +
+    '<div class="lbl" style="margin-top:12px">🎁 Ideias de presente</div><div id="f_gifts"></div><div class="row" style="margin-top:6px"><input id="f_gnovo" placeholder="ex.: perfume, bolsa…" style="flex:1"><button class="btn sm" data-act="addgift">＋</button></div>' +
+    '<div class="card" style="margin:12px 0 0;background:var(--soft);border:0;padding:12px"><label class="f" style="color:var(--main)">💌 Mensagem pronta para o dia<textarea id="f_recado" style="min-height:110px" placeholder="Escreva com calma o que você quer dizer no aniversário. No dia é só copiar ou mandar no WhatsApp.">' + v('recado') + '</textarea></label><div class="lbl" style="margin-top:8px">Começar de um modelo:</div><div class="row" style="margin-top:4px">' + MSGS.map((_, i) => '<button class="chip" data-modelo="' + i + '">' + ['Carinhosa', 'Festa', 'Gratidão', 'Bênçãos', 'Curtinha'][i] + '</button>').join('') + '</div></div>' +
+    '<label class="f" style="margin-top:10px">Anotações<textarea id="f_obs">' + v('obs') + '</textarea></label>' +
+    '<div class="row" style="margin-top:14px"><button class="btn main" style="flex:1" data-act="salvar">Salvar 🎂</button>' + (p ? (armed === p.id ? '<button class="btn no" data-apagar="' + p.id + '">Apagar mesmo</button>' : '<button class="btn ghost" data-arm="' + p.id + '">Apagar</button>') : '') + '</div>');
+  drawGifts();
+}
+function drawGifts() { const b = $('#f_gifts'); if (b) b.innerHTML = F.presentes.map((g, i) => '<div class="gift"><input type="checkbox" data-gok="' + i + '"' + (g.ok ? ' checked' : '') + ' aria-label="Já comprei"><span style="' + (g.ok ? 'text-decoration:line-through;color:var(--mute)' : '') + '">' + esc(g.t) + '</span><button class="btn sm ghost" data-grm="' + i + '" aria-label="Remover">✕</button></div>').join('') || '<div class="lbl">Nenhuma ideia ainda.</div>'; }
+function sync() { for (const k of ['nome', 'ano', 'apelido', 'zap', 'corfav', 'tam', 'gosta', 'obs', 'recado']) if (document.getElementById('f_' + k)) F[k] = val('f_' + k); }
+async function salvar() {
+  const nome = val('f_nome').trim(); if (!nome) return toast('Coloque o nome 💗');
+  const old = F.id ? store.data.pessoas[F.id] : {};
+  const ano = parseInt(val('f_ano'), 10);
+  const p = { ...old, nome, dia: +val('f_dia'), mes: +val('f_mes'), ano: ano > 1900 && ano <= new Date().getFullYear() ? ano : null, grupo: val('f_grupo'), apelido: val('f_apelido').trim(), zap: val('f_zap').trim(), corfav: val('f_corfav').trim(), tam: val('f_tam').trim(), gosta: val('f_gosta').trim(), obs: val('f_obs').trim(), recado: val('f_recado').trim(), presentes: F.presentes, t: old.t || Date.now() };
+  const id = F.id || uid(); await put('pessoas', id, p); close(); toast(nome + ' salvo(a) 🎂'); if (proximo(p).dias === 0) confete(); render(); ver(id);
+}
+function ver(id) {
+  const p = pessoa(id); if (!p) return; const n = proximo(p);
+  const info = [['🎂 Aniversário', fmtData(p)], ['⏳ Faltam', n.dias === 0 ? 'é hoje! 🎉' : n.dias + (n.dias === 1 ? ' dia' : ' dias') + ' (' + SEM[n.d.getDay()] + ')'], ['🎈 Vai fazer', n.idade != null ? n.idade + ' anos' : '—'], ['✨ Signo', signoReal(p)], ['💗 Grupo', p.grupo || '—'], ['🎨 Cor favorita', p.corfav || '—'], ['👗 Tamanho', p.tam || '—'], ['💝 Gosta de', p.gosta || '—']];
+  sheet(p.nome, '<div class="row" style="margin-bottom:10px">' + avatar(p) + '<div><b style="font-size:18px">' + esc(p.apelido || p.nome) + '</b><div class="lbl">' + esc(quando(n.dias)) + '</div></div></div>' +
+    info.map(([k, v]) => '<div class="p" style="cursor:default;grid-template-columns:130px minmax(0,1fr);padding:8px 0"><span class="lbl">' + k + '</span><span style="font-weight:700">' + esc(v) + '</span></div>').join('') +
+    ((p.presentes || []).length ? '<div class="lbl" style="margin-top:10px">🎁 Presentes</div>' + p.presentes.map((g, i) => '<div class="gift"><input type="checkbox" data-vgok="' + p.id + '|' + i + '"' + (g.ok ? ' checked' : '') + ' aria-label="Já comprei"><span style="' + (g.ok ? 'text-decoration:line-through;color:var(--mute)' : '') + '">' + esc(g.t) + '</span><span></span></div>').join('') : '') +
+    (p.recado ? '<div class="lbl" style="margin-top:12px">💌 Sua mensagem pronta</div><div class="msg" style="margin-top:4px">' + esc(p.recado) + '</div>' : '<button class="btn sm" style="margin-top:12px" data-editar="' + p.id + '">💌 Deixar uma mensagem pronta</button>') +
+    (p.obs ? '<p style="margin:10px 0 0;white-space:pre-wrap">' + esc(p.obs) + '</p>' : '') +
+    '<div class="row" style="margin-top:14px"><button class="btn main" data-msg="' + p.id + '">💌 Mensagem</button><button class="btn" data-alarme1="' + p.id + '">⏰ Alarme</button><button class="btn ghost" data-editar="' + p.id + '">Editar</button></div>');
+}
+function telZap(z) { let d = String(z || '').replace(/\D/g, ''); if (!d) return ''; if (d.length <= 11) d = '55' + d; return d; }
+function msgs(id) {
+  const p = pessoa(id), nm = (p.apelido || p.nome).split(' ')[0], tel = telZap(p.zap);
+  sheet('💌 Parabéns para ' + nm, '<p class="lbl" style="margin-top:0">Escolha uma mensagem, copie e mande.' + (tel ? ' Ou abra direto no WhatsApp.' : ' Coloque o WhatsApp na ficha para abrir direto.') + '</p>' +
+    (p.recado ? '<div class="lbl">💌 A mensagem que você deixou pronta</div><div class="msg" style="border-color:var(--main);background:var(--soft)">' + esc(p.recado) + '<div class="row" style="margin-top:8px"><button class="btn sm" data-copiar="r|' + id + '">📋 Copiar</button>' + (tel ? '<a class="btn sm main" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(p.recado) + '" target="_blank" rel="noopener">WhatsApp ↗</a>' : '') + '</div></div><div class="lbl" style="margin-top:12px">Ou escolha outra:</div>' : '') +
+    MSGS.map((f, i) => { const t = f(nm); return '<div class="msg">' + esc(t) + '<div class="row" style="margin-top:8px"><button class="btn sm" data-copiar="' + i + '|' + id + '">📋 Copiar</button>' + (tel ? '<a class="btn sm main" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(t) + '" target="_blank" rel="noopener">WhatsApp ↗</a>' : '') + '</div></div>'; }).join(''));
+}
+function importar() {
+  sheet('📋 Colar lista', '<p style="margin-top:0;font-weight:600">Cole uma pessoa por linha, com nome e data. Exemplos:</p><div class="msg" style="font-size:14px">Ana Paula - 12/03\nMãe 25/07/1970\nJu: 5/11</div><textarea id="f_lista" style="min-height:160px" placeholder="Cole aqui…"></textarea><label class="f" style="margin-top:10px">Grupo (opcional)<select id="f_lgrupo"><option value="">—</option>' + GRUPOS.map((g) => '<option>' + g + '</option>').join('') + '</select></label><button class="btn main" style="width:100%;margin-top:12px" data-act="importarok">Adicionar todos 🎉</button>');
+}
+function lerLista(t) {
+  const out = [];
+  for (const raw of t.split(/\n/)) {
+    const m = raw.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{2,4}))?/); if (!m) continue;
+    const nome = raw.replace(m[0], '').replace(/[-–:|,;]+\s*$|^\s*[-–:|,;]+/g, '').replace(/\s*[-–:|]\s*$/, '').trim().replace(/[-–:]$/, '').trim();
+    const dia = +m[1], mes = +m[2]; let ano = m[3] ? +m[3] : null; if (ano && ano < 100) ano += ano > (new Date().getFullYear() % 100) ? 1900 : 2000;
+    if (nome && dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12) out.push({ nome, dia, mes, ano });
+  }
+  return out;
+}
+
+// ---------- alarmes (.ics para o Calendário) ----------
+function ics(lista) {
+  const c = cfg(), [hh, mm] = c.hora.split(':').map(Number), z = (s) => String(s).replace(/[\\;,]/g, (x) => '\\' + x).replace(/\r?\n/g, '\\n');
+  const st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Confete//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (const p of lista) {
+    const n = proximo(p), d = new Date(n.d); if (p.mes === 2 && p.dia === 29) d.setDate(28);
+    const ds = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()), d2 = new Date(d); d2.setDate(d2.getDate() + 1);
+    const nm = 'Aniversário de ' + p.nome;
+    L.push('BEGIN:VEVENT', 'UID:confete-' + p.id + '@confete', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + ds, 'DTEND;VALUE=DATE:' + d2.getFullYear() + pad(d2.getMonth() + 1) + pad(d2.getDate()), 'RRULE:FREQ=YEARLY', 'SUMMARY:' + z('🎂 ' + nm), 'DESCRIPTION:' + z('Hoje é aniversário de ' + p.nome + '! ' + (p.recado ? 'Sua mensagem pronta:\n\n' + p.recado : 'Mande os parabéns pelo Confete 💗')), 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT' + hh + 'H' + mm + 'M', 'DESCRIPTION:' + z('🎂 Hoje é o aniversário de ' + p.nome), 'END:VALARM');
+    if (c.avisoDias) { const mins = c.avisoDias * 1440 - (hh * 60 + mm); L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT' + mins + 'M', 'DESCRIPTION:' + z('🎁 ' + nm + ' ' + (c.avisoDias === 1 ? 'é amanhã' : 'é em ' + c.avisoDias + ' dias')), 'END:VALARM'); }
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR'); return L.join('\r\n') + '\r\n';
+}
+function alarmeSheet(id) {
+  const lista = id ? [pessoa(id)] : pessoas(); if (!lista.length) return toast('Adicione um aniversário primeiro');
+  const c = cfg();
+  sheet('⏰ Alarme de aniversário', '<p style="margin-top:0;font-weight:700">Vou colocar ' + (id ? 'o aniversário de ' + esc(lista[0].nome) : 'os ' + lista.length + ' aniversários') + ' no <b>Calendário do seu iPhone</b>. Ele avisa todo ano, mesmo com o app fechado.</p>' +
+    '<div class="msg" style="font-size:14px">🔔 No dia, às ' + esc(c.hora) + (c.avisoDias ? '\n🎁 E ' + (c.avisoDias === 1 ? '1 dia' : c.avisoDias + ' dias') + ' antes, para dar tempo de comprar o presente' : '') + '\n(muda em Ajustes)</div>' +
+    '<ol style="padding-left:20px;line-height:1.7;margin:10px 0"><li>Toque em <b>Baixar alarme</b> e salve o arquivo.</li><li>Abra o arquivo (no app <b>Arquivos</b>, em Downloads, se não abrir sozinho).</li><li>Toque em <b>Adicionar todos</b>.</li></ol>' +
+    '<p class="lbl" style="font-size:14px">Se mudar alguma data, apague o evento antigo no Calendário e baixe de novo.</p><button class="btn main" style="width:100%" data-baixar="' + (id || '') + '">⏰ Baixar alarme</button>');
+}
+async function baixar(id) {
+  const lista = id ? [pessoa(id)] : pessoas(), txt = ics(lista);
+  const nome = id ? 'aniversario-' + lista[0].nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics' : 'aniversarios-confete.ics';
+  const dl = await window.claude?.use?.('downloads');
+  if (!dl) return toast('Baixar não está disponível aqui');
+  try { await dl.save({ filename: nome, data: new Blob([txt], { type: 'text/calendar' }) }); close(); toast('Agora abra o arquivo e toque em Adicionar todos ⏰'); } catch (e) { if (!/dismiss|declin|cancel/i.test(e?.code || '')) toast('Não deu para baixar agora'); }
+}
+
+// ---------- render ----------
+function applyTheme() { const t = cfg().tema; if (t && t !== 'auto') document.documentElement.setAttribute('data-tema', t); else document.documentElement.removeAttribute('data-tema'); }
+const VIEWS = { inicio: vInicio, proximos: vProximos, meses: vMeses, pessoas: vPessoas, ajustes: vAjustes };
+function render() {
+  const n = pessoas().length, h = ordenadas().filter((x) => x.n.dias === 0).length;
+  $('#sub').textContent = h ? '🎉 Hoje tem aniversário!' : n ? n + (n === 1 ? ' aniversário guardado' : ' aniversários guardados') + ' com carinho' : 'Os aniversários de quem você ama, num lugar só';
+  $('#tabs').innerHTML = TABS.map(([id, ic, l]) => '<button class="tab" data-tab="' + id + '" aria-current="' + (TAB === id) + '">' + ic + ' ' + l + '</button>').join('');
+  $('#tabbar').innerHTML = TABS.map(([id, ic, l]) => '<button data-tab="' + id + '" aria-current="' + (TAB === id) + '"><span>' + ic + '</span>' + l + '</button>').join('');
+  $('#app').innerHTML = VIEWS[TAB]();
+}
+function go(t) { TAB = t; G = ''; render(); window.scrollTo(0, 0); window.claude?.hot?.snapshot?.(() => ({ tab: TAB })); }
+
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button,.overlay'); if (!b) return; const d = b.dataset;
+  if (d.close !== undefined) { if (b.classList.contains('overlay') && ev.target !== b) return; close(); return; }
+  if (d.tab) return go(d.tab);
+  if (d.grupo !== undefined) { G = d.grupo; render(); return; }
+  if (d.ver) return ver(d.ver);
+  if (d.editar) return formPessoa(pessoa(d.editar));
+  if (d.msg) return msgs(d.msg);
+  if (d.alarme1) return alarmeSheet(d.alarme1);
+  if (d.baixar !== undefined) return baixar(d.baixar);
+  if (d.copiar) { const [i, id] = d.copiar.split('|'), p = pessoa(id); try { await navigator.clipboard.writeText(i === 'r' ? p.recado : MSGS[+i]((p.apelido || p.nome).split(' ')[0])); toast('Mensagem copiada 💌'); } catch { toast('Segure o texto para copiar'); } return; }
+  if (d.tema) { await put('cfg', 'main', { ...cfg(), tema: d.tema }); applyTheme(); render(); toast('Tema trocado 🎨'); return; }
+  if (d.arm) { sync(); armed = d.arm; const keep = F.presentes; formPessoa({ ...pessoa(d.arm), ...F, id: d.arm, presentes: keep }); return; }
+  if (d.apagar) { const p = pessoa(d.apagar); await del('pessoas', d.apagar); close(); toast((p?.nome || '') + ' apagado(a)'); render(); return; }
+  if (d.modelo !== undefined) { const nm = (val('f_apelido').trim() || val('f_nome').trim() || 'amiga').split(' ')[0]; const ta = $('#f_recado'); ta.value = MSGS[+d.modelo](nm); ta.focus(); return; }
+  if (d.grm) { F.presentes.splice(+d.grm, 1); drawGifts(); return; }
+  const a = d.act;
+  if (a === 'nova') formPessoa();
+  else if (a === 'salvar') salvar();
+  else if (a === 'addgift') { const t = val('f_gnovo').trim(); if (!t) return; F.presentes.push({ t, ok: false }); $('#f_gnovo').value = ''; drawGifts(); $('#f_gnovo').focus(); }
+  else if (a === 'importar') importar();
+  else if (a === 'importarok') {
+    const L = lerLista(val('f_lista')), g = val('f_lgrupo'); if (!L.length) return toast('Não achei datas. Use o formato Nome - 12/03');
+    for (const p of L) await put('pessoas', uid(), { ...p, grupo: g, presentes: [], t: Date.now() });
+    close(); confete(); toast(L.length + (L.length === 1 ? ' aniversário adicionado' : ' aniversários adicionados') + ' 🎉'); render();
+  }
+  else if (a === 'alarme') alarmeSheet();
+  else if (a === 'backup') { const t = pessoas().sort((x, y) => x.mes - y.mes || x.dia - y.dia).map((p) => p.nome + ' - ' + pad(p.dia) + '/' + pad(p.mes) + (p.ano ? '/' + p.ano : '')).join('\n'); try { await navigator.clipboard.writeText(t); toast('Lista copiada 📋'); } catch { toast('Não deu para copiar'); } }
+});
+document.addEventListener('change', async (ev) => {
+  const t = ev.target;
+  if (t.dataset.gok) { F.presentes[+t.dataset.gok].ok = t.checked; drawGifts(); }
+  else if (t.dataset.vgok) { const [id, i] = t.dataset.vgok.split('|'), p = store.data.pessoas[id], pr = p.presentes.map((g) => ({ ...g })); pr[+i].ok = t.checked; await put('pessoas', id, { ...p, presentes: pr }); toast(t.checked ? 'Presente comprado 🎁' : 'Desmarcado'); render(); ver(id); }
+  else if (t.id === 'cfgDias') { await put('cfg', 'main', { ...cfg(), avisoDias: +t.value }); toast('Aviso salvo ⏰'); }
+  else if (t.id === 'cfgHora' && t.value) { await put('cfg', 'main', { ...cfg(), hora: t.value }); toast('Horário salvo ⏰'); }
+});
+document.addEventListener('input', (ev) => { if (ev.target.id === 'busca') { Q = ev.target.value; const pos = ev.target.selectionStart; render(); const n = $('#busca'); n.focus(); n.setSelectionRange(pos, pos); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.id === 'f_gnovo') { e.preventDefault(); $('[data-act=addgift]')?.click(); } });
+const ro = new ResizeObserver(bunting); ro.observe(document.body);
+
+const start = (s) => { if (s?.tab && VIEWS[s.tab]) TAB = s.tab; applyTheme(); render(); if (ordenadas().some((x) => x.n.dias === 0)) setTimeout(confete, 400); initStore(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
