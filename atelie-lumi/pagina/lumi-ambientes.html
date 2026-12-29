@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <title>Lumi Ambientes</title>
-<meta name="claude:search" content="Montador de prompts de ambientes para fotos de moda, com quartos kawaii cheios de pelúcias e quartos com vidraça grande: escolha o cômodo, os móveis de cada lado, o fundo, pelúcias, piso de porcelanato e luz, e copie o prompt pronto para gerar a imagem. Visual floral kawaii em tons pastel, como um caderno de cenografia. Também guarda os cenários favoritos.">
+<meta name="claude:search" content="Montador de prompts de ambientes para fotos de moda, com quartos kawaii cheios de pelúcias e quartos com vidraça grande: escolha o cômodo, os móveis de cada lado, o fundo, pelúcias, piso de porcelanato e luz, e copie o prompt pronto para gerar a imagem. Tem também uma parte de modelo: mulher real curvilínea, de corpo inteiro ou do pescoço para baixo, com vários penteados. Visual floral kawaii em tons pastel, como um caderno de cenografia. Também guarda os cenários favoritos.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -449,12 +449,132 @@ function vMeus() {
   return '<div class="lib">' + items.map((it, i) => { const e = ENVS.find((x) => x.id === it.s.env) || ENVS[0]; return '<div class="env"><div class="sw" style="background:' + PASTEL[i % 6] + '">' + CATS[e.cat][0] + '</div><div><b>' + esc(it.nome) + '</b><small>' + esc(e.nome) + ' · porcelanato ' + esc(find('piso', it.s.piso)?.pt.toLowerCase() || '') + '</small><div class="acts"><button class="btn sm main" data-copymeu="' + it.id + '">📋 Copiar</button><button class="btn sm" data-abrir="' + it.id + '">Editar</button>' + (armed === it.id ? '<button class="btn sm" style="color:#C94C6C" data-apagar="' + it.id + '">Confirmar exclusão</button>' : '<button class="btn sm ghost" data-arm="' + it.id + '">Excluir</button>') + '</div></div></div>'; }).join('') + '</div>';
 }
 
-const TABS = [['montar', '✨ Montar'], ['biblio', '🌸 Ambientes'], ['meus', '♡ Meus ambientes']];
+// ---------- modelo ----------
+const MOPT = {
+  corpo: [o('curvi', 'Curvilínea: coxa grossa, sem barriga', 'a natural curvy mid-size figure: thick full thighs, wide hips, a flat belly with no belly bulge, softly rounded arms, a little chubby but not exaggerated, realistic proportions'),
+    o('cheinha', 'Mais cheinha, sem exagero', 'a natural mid-size to slightly plus-size curvy figure: thick full thighs, wide hips, soft full arms, a flat belly with no belly bulge, a little chubby but never exaggerated'),
+    o('violao', 'Violão, cintura bem marcada', 'a natural hourglass curvy figure: a defined waist, wide hips, thick full thighs, a flat belly and softly full arms, realistic proportions')],
+  idade: [o('20', '22 a 27 anos', 'in her mid twenties'), o('30', '28 a 34 anos', 'around thirty years old'), o('38', '35 a 42 anos', 'in her late thirties')],
+  pele: [o('clara', 'Clara', 'fair skin with warm undertones'), o('morclara', 'Morena clara', 'light tan olive skin'), o('jambo', 'Morena jambo', 'warm medium brown skin'), o('bronze', 'Bronzeada', 'sun-kissed golden tanned skin'), o('negra', 'Negra', 'deep brown skin with a natural glow')],
+  quadro: [o('pescoco', 'Do pescoço para baixo', 'cropped from the neck down: the frame starts just below the chin, the face is NOT visible, the whole body is visible down to the feet, vertical full-body fashion framing'),
+    o('inteira', 'Inteira, com rosto', 'full body from head to toe with the face visible, a natural relaxed expression and a soft smile, vertical full-body fashion framing'),
+    o('costas', 'De costas, mostrando o cabelo', 'full body from behind, head to toe, showing the hairstyle and the back of the outfit, face not visible, vertical full-body framing'),
+    o('meio', 'Da cintura para cima, sem rosto', 'cropped from the neck down to mid-thigh, the face is NOT visible, close enough to show fabric details')],
+  cor: [o('castesc', 'Castanho escuro', 'dark brown'), o('preto', 'Preto', 'soft black'), o('ilum', 'Castanho iluminado', 'brown with soft caramel highlights'), o('mel', 'Loiro mel', 'honey blonde'), o('loiro', 'Loiro claro', 'light golden blonde'), o('ruivo', 'Ruivo acobreado', 'copper red')],
+  textura: [o('liso', 'Liso', 'straight'), o('ondulado', 'Ondulado', 'wavy'), o('cacheado', 'Cacheado', 'curly'), o('crespo', 'Crespo', 'coily natural afro-textured')],
+  pente: [o('solto', 'Solto natural', 'worn down and natural, long and healthy'),
+    o('ondas', 'Ondas soltas', 'long, in soft loose beach waves'),
+    o('coquedesp', 'Coque despojado alto', 'in a messy high bun with loose strands falling softly'),
+    o('coquebaixo', 'Coque baixo bagunçado', 'in a messy low bun at the nape with a few loose strands'),
+    o('coquelaco', 'Coque com laço de cetim', 'in a soft low bun tied with a satin bow'),
+    o('piranha', 'Coque com piranha', 'twisted up and held with a large claw clip, casual and effortless'),
+    o('meiopreso', 'Meio preso com piranha', 'half up half down, held with a small claw clip'),
+    o('meiolaco', 'Meio preso com laço', 'half up half down with a cute satin bow'),
+    o('rabo', 'Rabo de cavalo alto liso', 'in a sleek high ponytail'),
+    o('rabobaixo', 'Rabo baixo com laço', 'in a low ponytail tied with a satin ribbon'),
+    o('rabobolha', 'Rabo bolha', 'in a long bubble ponytail with small elastic bands'),
+    o('boxeadora', 'Duas tranças embutidas', 'in two Dutch boxer braids close to the scalp'),
+    o('lateral', 'Trança lateral', 'in a loose side braid over one shoulder'),
+    o('espinha', 'Trança espinha de peixe', 'in a soft loose fishtail braid'),
+    o('boxbraids', 'Box braids longas', 'in long box braids reaching the waist'),
+    o('nago', 'Tranças nagô', 'in neat cornrow braids'),
+    o('chuquinhas', 'Chuquinhas (dois coquinhos)', 'in two cute space buns on top of the head'),
+    o('cachos', 'Cachos volumosos soltos', 'big voluminous defined curls worn down'),
+    o('blackpower', 'Black power', 'a big natural rounded afro'),
+    o('franja', 'Solto com franja cortininha', 'worn down with soft curtain bangs'),
+    o('lenco', 'Com lenço de seda', 'worn down with a silk scarf tied as a headband'),
+    o('tiara', 'Com tiara acolchoada', 'worn down with a padded satin headband')],
+  roupa: [o('foto', 'A roupa da minha foto (anexe a peça)', 'wearing EXACTLY the garment from the attached product photo: keep the same color, print, fabric, texture, length, neckline, buttons and fit, do not change or invent any detail of the clothing'),
+    o('malha', 'Conjunto de malha bege', 'wearing a beige ribbed knit two-piece set'),
+    o('jeans', 'Body preto e calça jeans', 'wearing a black bodysuit and high-waisted light blue jeans'),
+    o('vestido', 'Vestido midi liso', 'wearing a plain midi dress in soft blush pink'),
+    o('alfaiataria', 'Cropped e calça de alfaiataria', 'wearing a white cropped top and off-white wide-leg tailored trousers'),
+    o('pijama', 'Pijama de cetim', 'wearing a satin pajama set with shorts in champagne'),
+    o('fitness', 'Legging e top fitness', 'wearing a matching seamless legging and sports top set in lilac')],
+  pose: [o('frente', 'De frente, natural', 'standing facing the camera in a relaxed natural pose, weight on one leg'),
+    o('cintura', 'Mão na cintura', 'standing in a three-quarter angle with one hand on her waist'),
+    o('andando', 'Andando', 'walking naturally toward the camera, mid-step'),
+    o('ombro', 'Olhando por cima do ombro', 'turned slightly away, glancing over her shoulder'),
+    o('cabelo', 'Mão no cabelo', 'standing with one hand gently touching her hair'),
+    o('sentada', 'Sentada na poltrona', 'sitting relaxed on an armchair, legs crossed'),
+    o('espelho', 'Selfie no espelho', 'taking a mirror selfie with a phone that covers her face')],
+  unhas: [o('nude', 'Unhas nude', 'neat nude manicure'), o('franc', 'Francesinha', 'a clean French manicure'), o('rosa', 'Rosa clarinho', 'a soft pale pink manicure'), o('verm', 'Vermelhas', 'a classic red manicure'), o('', 'Sem destaque', '')],
+  acess: [o('pulseira', 'Pulseiras douradas finas', 'thin gold bracelets'), o('colar', 'Colar delicado', 'a delicate gold necklace'), o('argola', 'Brinco de argola', 'small gold hoop earrings'), o('relogio', 'Relógio dourado', 'a slim gold watch'), o('bolsa', 'Bolsa pequena', 'a small structured handbag'), o('sandalia', 'Sandália nude', 'nude strappy sandals'), o('tenis', 'Tênis branco', 'clean white sneakers'), o('salto', 'Salto fino', 'elegant thin heels')],
+  cena: [o('ambiente', '🏠 O ambiente que montei', ''), o('estudio', 'Estúdio branco', 'a bright seamless white photo studio with soft diffused light and a polished white porcelain tile floor'), o('parede', 'Parede off-white simples', 'standing in front of a plain off-white wall on a polished white porcelain tile floor, soft natural daylight'), o('provador', 'Provador com espelho grande', 'a bright fitting room with a large floor-length mirror, a soft beige curtain and a polished porcelain tile floor')],
+  aspect: OPT.aspect,
+};
+const MDEF = { corpo: 'curvi', idade: '30', pele: 'morclara', quadro: 'pescoco', cor: 'castesc', textura: 'ondulado', pente: 'coquedesp', roupa: 'foto', pose: 'frente', unhas: 'nude', acess: ['pulseira'], cena: 'ambiente', aspect: '9:16', extra: '' };
+let M = { ...MDEF, ...ls.get('modelo', {}) };
+const msave = () => ls.set('modelo', M);
+const MPRE = [
+  ['Coque despojado, sem rosto', { quadro: 'pescoco', pente: 'coquedesp', cor: 'castesc', textura: 'ondulado', pele: 'morclara' }],
+  ['Duas tranças, inteira', { quadro: 'inteira', pente: 'boxeadora', cor: 'mel', textura: 'liso', pele: 'clara' }],
+  ['Box braids, inteira', { quadro: 'inteira', pente: 'boxbraids', cor: 'preto', textura: 'crespo', pele: 'negra' }],
+  ['Cachos soltos, inteira', { quadro: 'inteira', pente: 'cachos', cor: 'ilum', textura: 'cacheado', pele: 'jambo' }],
+  ['Rabo baixo com laço, de costas', { quadro: 'costas', pente: 'rabobaixo', cor: 'castesc', textura: 'liso', pele: 'morclara' }],
+  ['Piranha, sem rosto', { quadro: 'pescoco', pente: 'piranha', cor: 'ilum', textura: 'ondulado', pele: 'bronze' }],
+  ['Loira de ondas, inteira', { quadro: 'inteira', pente: 'ondas', cor: 'loiro', textura: 'ondulado', pele: 'clara' }],
+  ['Ruiva coque baixo, de costas', { quadro: 'costas', pente: 'coquebaixo', cor: 'ruivo', textura: 'ondulado', pele: 'clara' }],
+  ['Chuquinhas fofas, inteira', { quadro: 'inteira', pente: 'chuquinhas', cor: 'castesc', textura: 'liso', pele: 'jambo', roupa: 'pijama' }],
+  ['Trança lateral, sem rosto', { quadro: 'pescoco', pente: 'lateral', cor: 'mel', textura: 'ondulado', pele: 'morclara' }],
+];
+const MKIT = [['frente', 'De frente'], ['cintura', 'Mão na cintura'], ['andando', 'Andando'], ['ombro', 'Por cima do ombro'], ['espelho', 'Selfie no espelho']];
+const mfind = (g, id) => MOPT[g].find((x) => x.id === id);
+function cenaAmb(pt) {
+  const skip = /^(Composition|Enquadramento|No people|Sem pessoas|The room is empty|O ambiente está vazio|Photographic style|Estilo fotográfico|Avoid|Evite|Image format|Formato|Same room|Mesmo ambiente)/;
+  return build(S).split('\n').filter((l) => !skip.test(l)).map((l) => l.replace(/^Photorealistic interior photograph: /, 'Setting: ').replace(/^Foto realista de interior: /, 'Cenário: ')).join('\n');
+}
+function mbuild(m = M, poseOverride, same) {
+  const pt = S.lang === 'pt';
+  const L = (g, id) => { const x = mfind(g, id); return x ? (pt ? x.pt.toLowerCase() : x.en) : ''; };
+  const out = [];
+  if (same) out.push(pt ? 'Mesma mulher da imagem anterior: mantenha exatamente o mesmo corpo, tom de pele, cabelo, penteado, roupa e cenário. Mude apenas a pose.' : 'Same woman as the previous image: keep exactly the same body, skin tone, hair, hairstyle, outfit and setting. Only change the pose.');
+  out.push(pt ? 'Foto ultra-realista de uma pessoa real, como uma foto de moda tirada no iPhone sem retoque. Não é CGI, nem ilustração, nem boneca.' : 'Ultra-realistic photo of a real person, like an unretouched iPhone fashion photo. Not CGI, not an illustration, not a doll.');
+  out.push(pt ? 'Modelo: uma mulher brasileira adulta real, ' + L('idade', m.idade) + ', pele ' + L('pele', m.pele) + ', ' + { curvi: 'corpo curvilíneo natural: coxas grossas, quadril largo, barriga lisa sem pochete, braços levemente cheinhos, um pouco gordinha mas sem exagero', cheinha: 'corpo mais cheinho e curvilíneo: coxas grossas, quadril largo, braços cheinhos, barriga lisa sem pochete, gordinha mas nunca exagerada', violao: 'corpo violão natural: cintura marcada, quadril largo, coxas grossas, barriga lisa e braços levemente cheinhos' }[m.corpo] + ', proporções reais.' : 'Model: a real adult Brazilian woman ' + L('idade', m.idade) + ', ' + L('pele', m.pele) + ', with ' + L('corpo', m.corpo) + '.');
+  const semRosto = m.quadro === 'pescoco' || m.quadro === 'meio';
+  const hair = pt ? L('cor', m.cor) + ', ' + L('textura', m.textura) + ', penteado: ' + L('pente', m.pente) : L('cor', m.cor) + ' ' + L('textura', m.textura) + ' hair ' + mfind('pente', m.pente).en;
+  out.push(semRosto ? (pt ? 'Cabelo (aparece só onde cai nos ombros e nas costas): ' + hair + '.' : 'Hair (visible only where it falls on the neck, shoulders and back): ' + hair + '.') : (pt ? 'Cabelo: ' + hair + ', fios naturais com frizz leve e mechas soltas reais.' : 'Hair: ' + hair + ', natural strands with slight flyaways, real hair texture.'));
+  out.push((pt ? 'Roupa: ' : 'Outfit: ') + L('roupa', m.roupa) + '.');
+  out.push((pt ? 'Pose: ' : 'Pose: ') + L('pose', poseOverride || m.pose) + '.');
+  const det = [m.unhas && L('unhas', m.unhas), ...(m.acess || []).map((a) => L('acess', a))].filter(Boolean);
+  if (det.length) out.push((pt ? 'Detalhes: ' : 'Details: ') + det.join(', ') + '.');
+  if (m.extra) out.push((pt ? 'Extra: ' : 'Extra: ') + m.extra);
+  out.push(m.cena === 'ambiente' ? cenaAmb(pt) : (pt ? 'Cenário: ' : 'Setting: ') + L('cena', m.cena) + '.');
+  out.push((pt ? 'Enquadramento: ' : 'Framing: ') + L('quadro', m.quadro) + (pt ? '; câmera principal de iPhone, perspectiva natural, altura do peito.' : '; shot on a high-end iPhone main camera at chest height, natural perspective.'));
+  out.push(pt ? 'Realismo: pele com textura real, poros visíveis, pequenas imperfeições naturais, dobrinhas naturais onde o corpo dobra, sem pele de plástico, sem aerógrafo, mãos naturais com cinco dedos, tecido com caimento e amassadinhos reais.' : 'Realism: real skin texture with visible pores, tiny natural imperfections and subtle natural skin folds where the body bends, no plastic or airbrushed skin, natural hands with five fingers, real fabric drape with natural creases.');
+  out.push(pt ? 'Estilo fotográfico: light & airy, luz natural suave, cores fiéis, parece uma foto de verdade postada por uma criadora de moda.' : 'Photographic style: light and airy, soft natural light, true-to-life colors, looks like a real photo posted by a fashion creator.');
+  out.push(pt ? 'Evite: aparência de CGI ou 3D, pele de boneca, rosto perfeito demais, corpo exagerado, dedos a mais, membros distorcidos, textos, logotipos, marcas d’água.' : 'Avoid: CGI or 3D look, doll-like or plastic skin, overly perfect face, exaggerated body proportions, extra fingers, distorted limbs, text, logos, watermarks.');
+  out.push((pt ? 'Formato da imagem: ' : 'Image format: ') + L('aspect', m.aspect) + '.');
+  return out.join('\n');
+}
+const mchips = (g, multi) => '<div class="row">' + MOPT[g].map((x) => '<button class="chip" data-mg="' + g + '" data-v="' + esc(x.id) + '"' + (multi ? ' data-multi="1"' : '') + ' aria-pressed="' + (multi ? M[g].includes(x.id) : M[g] === x.id) + '">' + esc(x.pt) + '</button>').join('') + '</div>';
+const msel = (g) => '<select data-msel="' + g + '">' + MOPT[g].map((x) => '<option value="' + esc(x.id) + '"' + (x.id === M[g] ? ' selected' : '') + '>' + esc(x.pt) + '</option>').join('') + '</select>';
+function vModelo() {
+  const env = ENVS.find((e) => e.id === S.env) || ENVS[0];
+  const left =
+    '<div class="card"><h3>💃 Modelos prontas</h3><p class="lbl" style="margin:0 0 8px;font-weight:600">Mulher real, curvilínea, coxa grossa, sem barriga, cheinha sem exagero. Toque e ajuste do seu jeito.</p><div class="row">' + MPRE.map(([n], i) => '<button class="chip" data-mpre="' + i + '">' + esc(n) + '</button>').join('') + '</div></div>' +
+    '<div class="card"><h3>👗 Corpo e enquadramento</h3><div class="lbl">Corpo</div>' + mchips('corpo') + '<div class="lbl">Como aparece</div>' + mchips('quadro') + '<div class="two" style="margin-top:12px"><label class="f">Tom de pele' + msel('pele') + '</label><label class="f">Idade' + msel('idade') + '</label></div></div>' +
+    '<div class="card"><h3>💇‍♀️ Cabelo e penteado</h3><div class="two"><label class="f">Cor' + msel('cor') + '</label><label class="f">Textura' + msel('textura') + '</label></div><div class="lbl">Penteado</div>' + mchips('pente') + '</div>' +
+    '<div class="card"><h3>🛍️ Roupa e pose</h3><label class="f">Roupa' + msel('roupa') + '</label>' + (M.roupa === 'foto' ? '<p class="lbl" style="font-weight:600;margin:6px 0 0">No ChatGPT, anexe a foto da peça junto com o prompt.</p>' : '') + '<div class="lbl">Pose</div>' + mchips('pose') + '<div class="lbl">Unhas</div>' + mchips('unhas') + '<div class="lbl">Acessórios</div>' + mchips('acess', true) + '</div>' +
+    '<div class="card"><h3>🏠 Onde ela está</h3>' + mchips('cena') + (M.cena === 'ambiente' ? '<p class="lbl" style="font-weight:600;margin:8px 0 0">Usando: ' + esc(env.nome) + '. Troque o ambiente na aba ✨ Montar.</p>' : '') + '<div class="two" style="margin-top:12px"><label class="f">Formato' + msel('aspect') + '</label><label class="f">Detalhe extra<input data-min="extra" value="' + esc(M.extra) + '" placeholder="ex.: segurando uma xícara"></label></div><div class="row" style="margin-top:12px"><button class="btn sm" data-act="msorteio">🎲 Sortear modelo</button><button class="btn sm ghost" data-act="mlimpar">Recomeçar</button></div></div>';
+  const kit = MKIT.map(([pz, n], i) => '<div class="k"><div class="row" style="justify-content:space-between"><b>' + (i + 1) + '. ' + esc(n) + '</b><button class="btn sm main" data-mkit="' + pz + '">📋 Copiar</button></div><details><summary class="lbl" style="cursor:pointer;margin:4px 0 0">ver prompt</summary><pre>' + esc(mbuild(M, pz, i > 0)) + '</pre></details></div>').join('');
+  const right = '<div class="prompt" id="prompt"><div class="row" style="justify-content:space-between"><h2>Prompt da modelo</h2><span class="badge">' + esc(M.aspect) + '</span></div>' +
+    '<div class="row" style="margin-top:10px"><button class="chip" data-lang="en" aria-pressed="' + (S.lang === 'en') + '">Inglês (recomendado)</button><button class="chip" data-lang="pt" aria-pressed="' + (S.lang === 'pt') + '">Português</button></div>' +
+    '<pre id="mtxt">' + esc(mbuild()) + '</pre>' +
+    '<div class="row"><button class="btn main" data-act="mcopiar">📋 Copiar prompt</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir o ChatGPT ↗</a></div>' +
+    '<div class="fixed">Fixo: mulher adulta real, pele com textura de verdade, proporções reais e porcelanato claro.</div>' +
+    '<ol class="steps"><li>Copie e cole no <b>ChatGPT</b>' + (M.roupa === 'foto' ? ', junto com a <b>foto da peça</b>' : '') + '.</li><li>Gostou da modelo? Use o <b>kit de poses</b> abaixo, na mesma conversa, para ter a mesma mulher em várias fotos.</li></ol>' +
+    '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">📸 Kit de poses da mesma modelo (5 prompts)</summary><div class="kit">' + kit + '</div></details></div>';
+  return '<div class="grid"><div>' + left + '</div><div class="sticky">' + right + '</div></div>';
+}
+const mrefresh = () => { const t = $('#mtxt'); if (t) t.textContent = mbuild(); };
+
+const TABS = [['montar', '✨ Montar'], ['modelo', '💃 Modelo'], ['biblio', '🌸 Ambientes'], ['meus', '♡ Meus ambientes']];
 function render() {
   $('#tabs').innerHTML = TABS.map(([id, l]) => '<button class="tab" data-tab="' + id + '" aria-current="' + (TAB === id) + '">' + l + '</button>').join('');
-  $('#app').innerHTML = TAB === 'montar' ? vMontar() : TAB === 'biblio' ? vBiblio() : vMeus();
-  $('#mob').innerHTML = TAB === 'montar' ? '<button class="btn main" data-act="copiar">📋 Copiar prompt</button><button class="btn" data-act="ver">Ver prompt ↓</button>' : '';
-  $('#mob').style.display = TAB === 'montar' ? '' : 'none';
+  $('#app').innerHTML = TAB === 'montar' ? vMontar() : TAB === 'modelo' ? vModelo() : TAB === 'biblio' ? vBiblio() : vMeus();
+  $('#mob').innerHTML = TAB === 'montar' || TAB === 'modelo' ? '<button class="btn main" data-act="' + (TAB === 'modelo' ? 'mcopiar' : 'copiar') + '">📋 Copiar prompt</button><button class="btn" data-act="ver">Ver prompt ↓</button>' : '';
+  $('#mob').style.display = TAB === 'montar' || TAB === 'modelo' ? '' : 'none';
 }
 const refreshTxt = () => { const t = $('#txt'); if (t) t.textContent = build(); };
 function go(t) { TAB = t; armed = ''; render(); window.scrollTo(0, 0); }
@@ -468,6 +588,9 @@ function surpresa() {
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.tab) { go(d.tab); return; }
+  if (d.mg) { if (d.multi) { const a = new Set(M[d.mg]); a.has(d.v) ? a.delete(d.v) : a.add(d.v); M[d.mg] = [...a]; } else M[d.mg] = d.v; msave(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (d.mpre !== undefined) { M = { ...M, roupa: 'foto', ...MPRE[+d.mpre][1] }; msave(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Modelo escolhida 💃'); return; }
+  if (d.mkit) { const i = MKIT.findIndex(([p]) => p === d.mkit); copy(mbuild(M, d.mkit, i > 0)); return; }
   if (d.g) {
     if (d.multi) { const a = new Set(S[d.g]); a.has(d.v) ? a.delete(d.v) : a.add(d.v); S[d.g] = [...a]; } else S[d.g] = d.v;
     save(); const y = window.scrollY; render(); window.scrollTo(0, y); return;
@@ -487,6 +610,9 @@ document.addEventListener('click', async (ev) => {
   if (d.salvarok !== undefined) { const nome = $('#nomeAmb').value.trim() || 'Meu ambiente'; await salvar(uid(), { nome, s: { ...S }, t: Date.now() }); $('#layer').innerHTML = ''; toast('Salvo em Meus ambientes ♥'); return; }
   if (d.fechar !== undefined) { $('#layer').innerHTML = ''; return; }
   const a = d.act;
+  if (a === 'mcopiar') { copy(mbuild()); return; }
+  if (a === 'mlimpar') { M = { ...MDEF }; msave(); render(); toast('Recomeçando 💃'); return; }
+  if (a === 'msorteio') { const r = (g) => { const v = MOPT[g].filter((x) => x.id); return v[Math.floor(Math.random() * v.length)].id; }; M = { ...M, quadro: r('quadro'), pele: r('pele'), cor: r('cor'), textura: r('textura'), pente: r('pente'), pose: r('pose'), unhas: r('unhas') }; msave(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Modelo sorteada 🎲'); return; }
   if (a === 'copiar') copy(build());
   else if (a === 'ver') $('#prompt')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   else if (a === 'inverter') { [S.esq, S.dir] = [S.dir, S.esq]; save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Lados trocados ⇄'); }
@@ -499,10 +625,11 @@ document.addEventListener('click', async (ev) => {
     setTimeout(() => $('#nomeAmb')?.select(), 30);
   }
 });
-document.addEventListener('change', (ev) => { const t = ev.target; if (t.dataset.sel) { S[t.dataset.sel] = t.value; save(); refreshTxt(); } });
+document.addEventListener('change', (ev) => { const t = ev.target; if (t.dataset.sel) { S[t.dataset.sel] = t.value; save(); refreshTxt(); } else if (t.dataset.msel) { M[t.dataset.msel] = t.value; msave(); if (t.dataset.msel === 'roupa') { const y = window.scrollY; render(); window.scrollTo(0, y); } else mrefresh(); } });
 document.addEventListener('input', (ev) => {
   const t = ev.target;
   if (t.dataset.in) { S[t.dataset.in] = t.value; save(); refreshTxt(); }
+  else if (t.dataset.min) { M[t.dataset.min] = t.value; msave(); mrefresh(); }
   else if (t.dataset.q !== undefined) { Q = t.value.toLowerCase(); const p = t.selectionStart; render(); const n = $('[data-q]'); n.focus(); n.setSelectionRange(p, p); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#layer').innerHTML = ''; });
