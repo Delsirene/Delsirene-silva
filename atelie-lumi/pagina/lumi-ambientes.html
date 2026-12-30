@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<title>Lumi Ambientes</title>
+<meta name="claude:search" content="Montador de prompts de ambientes para fotos de moda, com quartos kawaii cheios de pelúcias e quartos com vidraça grande: escolha o cômodo, os móveis de cada lado, o fundo, pelúcias, piso de porcelanato e luz, e copie o prompt pronto para gerar a imagem. Tem também uma parte de modelo: mulher real curvilínea, de corpo inteiro ou do pescoço para baixo, com vários penteados. Visual floral kawaii em tons pastel, como um caderno de cenografia. Também guarda os cenários favoritos.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, tender: a kawaii floral set-design notebook for one person
+   IDEA a florist's set-design card: choose the room, dress it, the card writes the prompt
+   PICTURE the "prompt do ambiente" card, large and live, framed by a garland of drawn flowers
+   COLOUR cream ground, plum ink, rose lead, lavender and mint support, butter accent
+   TYPE Fraunces display + Quicksand text
+   LAYOUT laptop: choices left, sticky prompt card right; phone: choices, then card, sticky copy bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF8F3,#1D1520);--card:light-dark(#FFFFFF,#2A1E2E);--soft:light-dark(#FDE6EF,#3A2535);
+--ink:light-dark(#583D5C,#F7E9F1);--mute:light-dark(#957F99,#C2AECA);--line:light-dark(#F3DDE7,#43304A);
+--rose:light-dark(#D9688F,#F4A6C1);--rose2:light-dark(#F7C5D7,#6A3953);--lav:light-dark(#EAE1FB,#33294A);--lavink:light-dark(#8C6FCB,#C9B5EE);
+--mint:light-dark(#E1F3EA,#1F3A2F);--mintink:light-dark(#3E8E6A,#8FD8B5);--butter:light-dark(#FFF1C9,#463B1E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:22px}
+h3{margin:0 0 10px;font-size:17px;display:flex;gap:8px;align-items:center}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{position:relative;overflow:hidden;background:linear-gradient(115deg,light-dark(#FDE1EC,#3B2232),light-dark(#EFE6FC,#2B2340) 60%,light-dark(#E3F4EB,#1E3330));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px);padding-bottom:20px}
+.garland{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+.top .wrap{position:relative}
+.top p{margin:6px 0 0;color:var(--mute);max-width:34em}
+@media(max-width:700px){.top h1{padding-right:76px}}
+@media(max-width:700px){.top h1{padding-right:76px}}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tab{border:0;background:color-mix(in srgb,var(--card) 55%,transparent);color:var(--ink);font:inherit;font-weight:700;padding:9px 15px;border-radius:999px;cursor:pointer;min-height:42px}
+.tab[aria-current=true]{background:var(--card);color:var(--rose);box-shadow:0 6px 16px -10px var(--rose)}
+main{padding-block:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.sticky{position:sticky;top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;width:100%}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--rose)}
+textarea{min-height:64px;resize:vertical}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--rose);color:var(--rose)}
+.btn{border:0;font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px;cursor:pointer;background:var(--soft);color:var(--rose);min-height:42px;display:inline-flex;gap:6px;align-items:center;justify-content:center;text-decoration:none}
+.btn.main{background:linear-gradient(120deg,#EC8DB4,#B99BE8);color:#fff}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
+.btn.sm{padding:6px 11px;font-size:13px;min-height:34px}
+.floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tile{border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:8px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--ink);text-align:left}
+.tile i{display:block;height:44px;border-radius:10px;margin-bottom:6px;border:1px solid var(--line)}
+.tile[aria-pressed=true]{border-color:var(--rose);background:var(--soft)}
+.env{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:18px;padding:10px;background:var(--card)}
+.env[aria-current=true]{border-color:var(--rose);background:var(--soft)}
+.sw{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;font-size:26px}
+.env b{display:block}.env small{color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.prompt{background:linear-gradient(165deg,var(--card),var(--soft));border:1.5px solid var(--rose2);border-radius:28px;padding:20px;position:relative}
+.prompt pre{white-space:pre-wrap;font:14px/1.6 Quicksand,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;max-height:50vh;overflow:auto}
+.badge{font-size:12px;font-weight:700;background:var(--butter);color:var(--ink);border-radius:999px;padding:3px 10px}
+.fixed{font-size:13px;background:var(--mint);color:var(--mintink);border-radius:14px;padding:8px 12px;margin-top:10px;font-weight:600}
+.kit{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.kit .k{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--card)}
+.kit .k b{font-size:14px}
+.kit details pre{white-space:pre-wrap;font:13px/1.5 Quicksand,sans-serif;margin:6px 0 0}
+.steps{margin:10px 0 0;padding-left:20px;color:var(--mute);font-size:14px}.steps b{color:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.mob{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;white-space:nowrap}
+.overlay{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;width:min(520px,100%)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.sticky{position:static}.prompt pre{max-height:260px}
+.mob{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 92%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(8px)}.mob .btn{flex:1}}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:861px){body{padding-bottom:30px}#toast{bottom:28px}}
+</style>
+
+<header class="top">
+  <svg class="garland" id="garland" aria-hidden="true"></svg>
+  <div class="wrap">
+    <h1>Lumi Ambientes</h1>
+    <p>Monte o cenário, copie o prompt e cole no ChatGPT. Ambientes sempre claros e com piso de porcelanato.</p>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="mob" id="mob"></div>
+<div id="toast" hidden></div>
+<div id="layer"></div>
+
+<script>
+{
+// ---------- dados ----------
+const CATS = { real: ['📱', 'Lugares reais'], novo: ['🧸', 'Novos'], kawaii: ['🐰', 'Kawaii'], vista: ['🪟', 'Vidraça'], especial: ['✨', 'Quartos especiais'], meu: ['💗', 'Meu estilo'], quarto: ['🛏️', 'Quartos'], closet: ['👗', 'Closets'], sala: ['🛋️', 'Salas'], hotel: ['🏨', 'Hotéis'], boutique: ['🛍️', 'Boutiques'], estudio: ['📸', 'Estúdios'], varanda: ['🌿', 'Varandas'], banheiro: ['🛁', 'Banheiros'], cafe: ['☕', 'Cozinhas e cafés'], floral: ['🌸', 'Florais'] };
+const ENVS = [
+ ['m1','meu','Quarto rosa com janela','quarto feminino claro com paredes rosa clarinho e branco, cama com cabeceira estofada canelada branca, roupa de cama branca matelassê, colcha rosa e almofadas rosa com babado, criado-mudo espelhado com peônias rosa em vaso de vidro, janela grande com cortinas brancas translúcidas até o chão e luz natural suave, porcelanato branco polido refletindo a luz','bright feminine bedroom with soft blush pink and white walls, a white channel-tufted upholstered headboard bed with white quilted bedding, a blush pink quilted coverlet and ruffled pink pillows, a mirrored nightstand with pink peonies in a glass vase, floor-length sheer white curtains on a large window letting in soft daylight, glossy polished white porcelain floor softly reflecting the light'],
+ ['m2','meu','Quarto lavanda com boiserie','quarto claro com paredes lavanda e boiserie branca, cama com cabeceira estofada creme, roupa de cama branca matelassê, manta de tricô lavanda e almofada lilás, mesinha redonda de mármore com pé dourado e hortênsias lilás em vaso de vidro, janela grande com cortinas brancas translúcidas até o chão e luz natural suave, porcelanato branco polido refletindo a luz','bright bedroom with soft lavender walls and white boiserie moldings, a cream upholstered headboard bed with white quilted bedding, a lavender chunky knit throw and a lilac pillow, a round white marble side table with a gold base holding purple hydrangeas in a glass vase, floor-length sheer white curtains on a large window letting in soft daylight, glossy polished white porcelain floor softly reflecting the light'],
+ ['m3','meu','Quarto verde menta','quarto claro com paredes verde menta e boiserie branca, cabeceira estofada canelada branca, roupa de cama branca matelassê com colcha menta, criado-mudo espelhado com hortênsias brancas em vaso de vidro, janela grande com cortinas brancas translúcidas até o chão e luz natural suave, porcelanato branco polido refletindo a luz','bright bedroom with soft mint green walls and white boiserie moldings, a white channel-tufted upholstered headboard, white quilted bedding with a mint coverlet, a mirrored nightstand with white hydrangeas in a glass vase, floor-length sheer white curtains on a large window letting in soft daylight, glossy polished white porcelain floor softly reflecting the light'],
+ ['m4','meu','Quarto pêssego','quarto claro com paredes pêssego suave, cabeceira estofada creme, roupa de cama branca matelassê com colcha pêssego, mesinha redonda de mármore com pé dourado e rosas pêssego em vaso de vidro, janela grande com cortinas brancas translúcidas até o chão e luz natural suave, porcelanato branco polido refletindo a luz','bright bedroom with soft peach walls, a cream upholstered headboard, white quilted bedding with a peach coverlet, a round white marble side table with a gold base and peach roses in a glass vase, floor-length sheer white curtains on a large window letting in soft daylight, glossy polished white porcelain floor softly reflecting the light'],
+ ['m5','meu','Quarto azul bebê','quarto claro com paredes azul bebê e boiserie branca, cabeceira estofada canelada branca, roupa de cama branca matelassê com colcha azul clarinho, criado-mudo espelhado com peônias brancas em vaso de vidro, janela grande com cortinas brancas translúcidas até o chão e luz natural suave, porcelanato branco polido refletindo a luz','bright bedroom with powder blue walls and white boiserie moldings, a white channel-tufted upholstered headboard, white quilted bedding with a pale blue coverlet, a mirrored nightstand with white peonies in a glass vase, floor-length sheer white curtains on a large window letting in soft daylight, glossy polished white porcelain floor softly reflecting the light'],
+ ['m6','meu','Quarto amarelo manteiga','quarto claro com paredes amarelo manteiga bem suave e branco, cabeceira estofada creme, roupa de cama branca matelassê com colcha amarelo clarinho, mesinha redonda de mármore com pé dourado e tulipas amarelas em vaso de vidro, janela grande com cortinas brancas translúcidas até o chão e luz natural suave, porcelanato branco polido refletindo a luz','bright bedroom with very soft butter yellow and white walls, a cream upholstered headboard, white quilted bedding with a pale yellow coverlet, a round white marble side table with a gold base and yellow tulips in a glass vase, floor-length sheer white curtains on a large window letting in soft daylight, glossy polished white porcelain floor softly reflecting the light'],
+ ['m7','meu','Quarto nude','quarto claro com paredes nude rosado e boiserie branca, cabeceira estofada creme, roupa de cama branca matelassê com colcha nude, criado-mudo espelhado com rosas rosa-claro em vaso de vidro, janela grande com cortinas brancas translúcidas até o chão e luz natural suave, porcelanato branco polido refletindo a luz','bright bedroom with warm nude pink walls and white boiserie moldings, a cream upholstered headboard, white quilted bedding with a nude coverlet, a mirrored nightstand with pale pink roses in a glass vase, floor-length sheer white curtains on a large window letting in soft daylight, glossy polished white porcelain floor softly reflecting the light'],
+ ['m8','meu','Quarto branco com rosa','quarto todo branco e luminoso com toques de rosa, cabeceira estofada canelada branca alta, roupa de cama branca matelassê, almofadas rosa com babado, criado-mudo espelhado com peônias rosa e um pequeno lustre de cristal, janela grande com cortinas brancas translúcidas até o chão e luz natural suave, porcelanato branco polido refletindo a luz','luminous all-white bedroom with blush pink accents, a tall white channel-tufted upholstered headboard, white quilted bedding, ruffled pink pillows, a mirrored nightstand with pink peonies and a small crystal chandelier, floor-length sheer white curtains on a large window letting in soft daylight, glossy polished white porcelain floor softly reflecting the light'],
+ ['q1','quarto','Quarto rosa-bebê de manhã','quarto feminino claro de manhã, janela grande com cortinas de linho brancas, cama estofada com roupa de cama branca e rosa, paredes rosa pastel','bright feminine bedroom in the morning, large window with sheer white linen curtains, upholstered bed with white and blush pink bedding, soft pastel pink walls'],
+ ['q2','quarto','Quarto bege minimalista','quarto escandinavo minimalista em bege e off-white, cama baixa de linho, poltrona bouclé, janela grande','minimalist Scandinavian bedroom in warm beige and off-white, low linen bed, boucle armchair, big window'],
+ ['q3','quarto','Quarto lavanda delicado','quarto delicado com paredes lavanda, boiserie branca, roupa de cama branca com manta lilás, cortinas longas translúcidas e um vaso de flores','delicate bedroom with soft lavender walls, white wainscoting, white bedding with a lilac throw, sheer floor-length curtains and a small vase of fresh flowers'],
+ ['q4','quarto','Quarto parisiense','quarto de apartamento parisiense, paredes brancas com molduras, janelas francesas altas, lareira de mármore e espelho dourado','Parisian apartment bedroom, white walls with ornate moldings, tall French windows, marble fireplace and a gold mirror'],
+ ['q5','quarto','Quarto kawaii fofo','quarto kawaii em rosa e menta pastel, pelúcias na cama, espelho em formato de nuvem','cute kawaii bedroom in pastel pink and mint, plush toys on the bed, cloud-shaped mirror'],
+ ['q6','quarto','Quarto branco luxuoso','quarto todo branco e luxuoso, cabeceira capitonê, roupa de cama branca, lustre de cristal, janela do chão ao teto','luxurious all-white bedroom, tufted headboard, crisp white bedding, crystal pendant lamp, floor-to-ceiling window'],
+ ['q7','quarto','Quarto boho claro','quarto boho claro, cabeceira de rattan, roupa de cama de linho branca, capim dos pampas, plantas e sol','light boho bedroom, rattan headboard, white linen bedding, pampas grass, plants and sunlight'],
+ ['q8','quarto','Quarto com dossel','quarto romântico com cama de dossel branca e tecido leve, almofadas pastel e rosas frescas','romantic bedroom with a white canopy bed draped in flowing sheer fabric, pastel pillows and fresh roses'],
+ ['c1','closet','Closet rosa com espelho','closet rosa com portas de vidro, roupas organizadas em cabides e espelho de corpo inteiro','walk-in closet with blush pink cabinetry, glass doors, clothes neatly organized on hangers and a full-length mirror'],
+ ['c2','closet','Closet branco iluminado','closet branco e iluminado, prateleiras abertas com roupas dobradas e bolsas, ilha central com gavetas','bright white walk-in closet, open shelves with folded clothes and bags, central island with drawers'],
+ ['c3','closet','Penteadeira com espelho','cantinho de penteadeira com espelho redondo, penteadeira branca, acessórios pastel e banqueta de veludo','feminine vanity corner with a round mirror, white vanity table, pastel accessories and a velvet stool'],
+ ['c4','closet','Closet com arara dourada','closet aberto com araras douradas, espelho em arco, puff de veludo e paredes pastel','open dressing room with gold clothing racks, arched mirror, velvet pouf and soft pastel walls'],
+ ['s1','sala','Sala de estar clara','sala clara com sofá bouclé creme, mesa de centro de madeira clara, paredes brancas e janelas amplas','bright living room, cream boucle sofa, light wood coffee table, white walls, big windows with sheer curtains'],
+ ['s2','sala','Sala com sofá rosa','sala arejada com sofá de veludo rosa antigo, mesa lateral de mármore, espelho em arco e plantas','airy living room with a dusty pink velvet sofa, marble side table, arched mirror and plants'],
+ ['s3','sala','Escada clara','escada moderna e clara com paredes brancas e luz natural de claraboia','modern bright staircase with white walls and daylight from a skylight'],
+ ['s4','sala','Sala de jantar delicada','sala de jantar clara com mesa redonda branca, cadeiras estofadas, arranjo de flores e pendente','light dining room with a round white table, upholstered chairs, a flower centerpiece and a pendant lamp'],
+ ['s5','sala','Home office rosa','home office feminino com escrivaninha branca, cadeira rosa pastel, prateleiras com livros e flores','feminine home office with a white desk, pastel pink chair, shelves with books and flowers'],
+ ['s6','sala','Corredor com espelho','corredor claro com espelho de chão em arco, aparador com flores e paredes brancas','bright hallway with a large arched floor mirror, console table with flowers and white walls'],
+ ['h1','hotel','Suíte de hotel 5 estrelas','suíte de hotel cinco estrelas, cama king com lençóis brancos, paleta bege, janelas do chão ao teto','five-star hotel suite, king bed with white linens, neutral beige palette, floor-to-ceiling windows, elegant lamps'],
+ ['h2','hotel','Lobby de hotel boutique','lobby de hotel boutique, poltronas de veludo em tons pastel, detalhes em latão e plantas grandes','boutique hotel lobby, velvet armchairs in pastel tones, brass details and large plants'],
+ ['h3','hotel','Suíte de resort à beira-mar','suíte de resort com cortinas brancas ao vento, vista para o mar pelas portas abertas, tons branco e areia','luxury beach resort suite, white curtains moving in the breeze, ocean view through open doors, white and sand tones'],
+ ['b1','boutique','Boutique rosa','boutique chique com paredes rosa pastel, araras douradas e espelhos em arco','chic fashion boutique with pastel pink walls, gold clothing racks and arched mirrors, bright even light'],
+ ['b2','boutique','Provador de loja','provador elegante com cortina de veludo rosa, espelho grande e pufe','elegant boutique fitting room with a blush pink velvet curtain, large mirror and a small pouf'],
+ ['b3','boutique','Showroom minimalista','showroom de moda minimalista, paredes brancas, poucas araras, janelas grandes','minimalist fashion showroom, white walls, a few clothing racks, large windows'],
+ ['e1','estudio','Estúdio fundo branco','estúdio fotográfico com fundo infinito branco e luz suave e uniforme','professional photo studio with a seamless white backdrop and soft even diffused light'],
+ ['e2','estudio','Estúdio fundo rosa pastel','estúdio com fundo infinito rosa pastel e luz difusa','photo studio with a seamless pastel pink backdrop and soft diffused light'],
+ ['e3','estudio','Estúdio fundo bege','estúdio com fundo infinito bege e luz suave de janela','photo studio with a warm beige seamless backdrop and soft window-like light'],
+ ['e4','estudio','Estúdio fundo lavanda','estúdio com fundo infinito lavanda e luz arejada','photo studio with a soft lavender seamless backdrop and airy diffused light'],
+ ['e5','estudio','Cenário com arco','cenário com parede em arco pastel, pódio branco e flores secas','studio set with a pastel arch wall, white podium and dried flowers'],
+ ['v1','varanda','Varanda florida','varanda clara cheia de vasos de flores, cadeiras de rattan brancas e mesinha bistrô','bright balcony full of potted flowers, white rattan chairs and a small bistro table, city softly blurred'],
+ ['v2','varanda','Varanda gourmet clara','varanda gourmet de apartamento, cadeiras brancas, plantas e bancada clara','bright apartment gourmet balcony with white chairs, plants and a light countertop'],
+ ['v3','varanda','Terraço com piscina','terraço de casa moderna branca à beira da piscina, espreguiçadeiras e sombra de palmeiras','modern white house terrace by the pool, sun loungers and soft palm shadows'],
+ ['v4','varanda','Jardim de inverno','jardim de inverno com teto de vidro, muitas plantas e móveis de vime branco','glass-roofed winter garden with lush plants and white wicker furniture, filtered daylight'],
+ ['n1','banheiro','Banheiro de mármore','banheiro claro de mármore branco, banheira, espelho redondo e toalhas felpudas','bright bathroom with white marble, freestanding tub, round mirror and fluffy towels'],
+ ['n2','banheiro','Banheiro rosa retrô','banheiro rosa pastel, espelho ondulado, metais dourados e flores','pastel pink bathroom with a scalloped mirror, gold fixtures and fresh flowers'],
+ ['k1','cafe','Cozinha clara','cozinha moderna clara, armários brancos, bancada clara e flores frescas','bright modern kitchen, white cabinets, light countertop and fresh flowers'],
+ ['k2','cafe','Cafeteria charmosa','cafeteria clara com mesas de mármore, cadeiras pastel, vitrine de doces e janelas amplas','bright charming café with marble tables, pastel chairs, a pastry display and big windows'],
+ ['k3','cafe','Café floral','café com teto de flores penduradas, cadeiras pastel e mesas de mármore','café with a ceiling of hanging flowers, pastel chairs and marble tables'],
+ ['f1','floral','Floricultura encantada','floricultura charmosa cheia de baldes de peônias, rosas e hortênsias, prateleiras claras e vitrine grande','charming flower shop full of buckets of peonies, roses and hydrangeas, light shelves and a big storefront window'],
+ ['f2','floral','Parede de flores','ambiente com uma parede de flores rosa e brancas como fundo','interior with a lush wall of pink and white flowers as the backdrop'],
+ ['f3','floral','Arco de flores','interior com um grande arco de flores pastel e um banco branco','interior with a large arch of pastel flowers and a white bench'],
+ ['f4','floral','Ateliê de costura floral','ateliê de costura com manequins, rolos de tecido pastel e vasos de flores','sewing atelier with dress forms, rolls of pastel fabric and vases of flowers, big window'],
+].map(([id, cat, nome, pt, en]) => ({ id, cat, nome, pt, en }));
+// ---------- lugares reais: cara de foto de celular, lugar de verdade, luz natural e um pouco de bagunça ----------
+// estilo aprovado: quarto brasileiro comum, não decorado, porcelanato brilhante, luz do dia (foto do vestido terracota)
+const REAIS = [
+ ['r01', 'Quarto real com armário aberto', 'manha', 'quarto brasileiro comum, não decorado: armário branco embutido com prateleiras abertas com roupas dobradas e perfumes, cama com colcha florida rosa, cortina branca simples de argolas num varão preto, janela de alumínio com verde lá fora', 'a simple real Brazilian bedroom in a normal home, not decorated: a white built-in wardrobe with open shelves holding folded clothes and perfumes, a bed with a pink floral quilted bedspread, a plain white curtain with grommets on a black rod next to an aluminum window with greenery outside'],
+ ['r02', 'Quarto real com guarda-roupa espelhado', 'manha', 'quarto brasileiro comum, não decorado: guarda-roupa branco com portas de correr espelhadas, cômoda branca pequena com alguns frascos de skincare, janela com luz do dia', 'a simple real Brazilian bedroom in a normal home, not decorated: a white wardrobe with mirrored sliding doors, a small white dresser with a few skincare bottles, a window letting in daylight'],
+ ['r03', 'Quarto real com cama ao fundo', 'manha', 'quarto brasileiro comum, não decorado: cama de casal com colcha florida lilás e travesseiros ao fundo, parede branca com uma prateleirinha, janela de alumínio', 'a simple real Brazilian bedroom in a normal home, not decorated: a double bed with a lilac floral bedspread and a couple of pillows in the background, a white wall with a small shelf, an aluminum window'],
+ ['r04', 'Quarto real com espelho de chão', 'manha', 'quarto brasileiro comum, não decorado: espelho de corpo inteiro encostado na parede branca, prateleira aberta branca com roupas dobradas e uma caixinha rosa', 'a simple real Brazilian bedroom in a normal home, not decorated: a tall full-length mirror leaning on the white wall, a white open shelf with folded clothes and a pink box'],
+ ['r05', 'Quarto real perto da janela', 'manha', 'quarto brasileiro comum, não decorado: cortina branca simples de argolas meio aberta numa janela de alumínio com árvores lá fora, canto da cama com colcha florida rosa', 'a simple real Brazilian bedroom in a normal home, not decorated: a plain white curtain with grommets partly open on an aluminum window with trees outside, a corner of a bed with a pink floral bedspread'],
+ ['r06', 'Quarto real com penteadeira simples', 'manha', 'quarto brasileiro comum, não decorado: escrivaninha branca usada como penteadeira com espelho redondo pequeno, maquiagem e cadeira de escritório, guarda-roupa branco do lado', 'a simple real Brazilian bedroom in a normal home, not decorated: a white desk used as a vanity with a small round mirror, some makeup and an office chair, a white wardrobe on the side'],
+ ['r07', 'Quarto real com arara de roupas', 'manha', 'quarto brasileiro comum, não decorado: arara de metal simples com algumas roupas em cabides no canto, cama com colcha estampada, janela com luz do dia', 'a simple real Brazilian bedroom in a normal home, not decorated: a simple metal clothing rack with a few clothes on hangers in the corner, a bed with a printed bedspread, a window letting in daylight'],
+ ['r08', 'Quarto real com sol da tarde', 'tarde', 'quarto brasileiro comum, não decorado: sol da tarde entrando pela janela de alumínio, cama com colcha florida, armário branco', 'a simple real Brazilian bedroom in a normal home, not decorated: warm late-afternoon sunlight coming through an aluminum window, a bed with a floral bedspread, a white wardrobe'],
+ ['r09', 'Sala de casa real', 'manha', 'sala brasileira comum, não decorada: sofá de tecido simples com almofadas, rack com TV, cortina branca, janela com luz do dia', 'a simple real Brazilian living room in a normal home, not decorated: a simple fabric sofa with a few cushions, a TV on a media console, a plain white curtain, a window letting in daylight'],
+ ['r10', 'Corredor de casa com espelho', 'manha', 'corredor de casa brasileira comum: espelho de corpo inteiro na parede branca, porta de quarto entreaberta, luz do dia vindo do cômodo ao lado', 'a simple real Brazilian home hallway, not decorated: a full-length mirror on the white wall, a bedroom door half open, daylight coming from the next room'],
+ ['r11', 'Varanda de apartamento real', 'nublado', 'varanda pequena de apartamento comum: guarda-corpo de vidro, alguns vasos de plantas, prédios desfocados ao fundo', 'a small real Brazilian apartment balcony, not decorated: a glass railing, a few potted plants, neighboring buildings softly blurred in the background'],
+ ['r12', 'Cozinha de casa real', 'manha', 'cozinha brasileira comum, não decorada: armários brancos simples, bancada de granito com algumas coisas do dia a dia, janelinha com luz do dia', 'a simple real Brazilian kitchen in a normal home, not decorated: plain white cabinets, a granite countertop with a few everyday things, a small window letting in daylight'],
+];
+for (const [id, nome, luz, pt, en, chao] of REAIS) ENVS.push({ id, cat: 'real', nome, pt, en, luz, chao });
+const REAL_AVOID = { pt: 'Evite: cara de showroom ou de estúdio, decoração perfeita e simétrica demais, aparência de render 3D ou de IA, texturas de plástico, saturação exagerada, ambiente escuro, perspectiva distorcida, linhas tortas, textos legíveis, logotipos, marcas d’água.', en: 'Avoid: showroom or studio look, perfectly staged symmetrical decor, 3D render, CGI or AI look, plastic textures, oversaturation, dark or moody lighting, distorted perspective, warped lines, readable text, logos, watermarks.' };
+const REAL_LINE = { pt: 'Casa brasileira comum de verdade, não decorada: móveis simples do dia a dia e um pouco de bagunça real ao fundo. Porcelanato claro brilhante refletindo a luz do dia. Foto de celular tirada na altura do peito, sem retoque.', en: 'A simple real Brazilian home, not decorated: ordinary everyday furniture and a bit of real-life clutter in the background. Glossy light porcelain tile floor reflecting the daylight. Shot on a phone at chest height, no retouching, not CGI.' };
+// ---------- novos ambientes: um lado, outro lado e fundo (escolhidos nas opções do cenário) ----------
+const BASE_NOVO = { pt: 'quarto feminino moderno, claro e luminoso, paredes off-white lisas, teto de gesso com sanca e luz embutida suave', en: 'bright and airy modern feminine bedroom, smooth off-white walls, a plaster ceiling with a recessed cove light' };
+const NOVOS = [
+  ['n01', 'Guarda-roupa e poltrona com ursinho', { esq: 'polurso', dir: 'guarda', fundo: 'janvoal' }],
+  ['n02', 'Closet e penteadeira', { esq: 'pent', dir: 'closet', fundo: 'janvoal' }],
+  ['n03', 'Closet e poltrona com ursinho', { esq: 'closetvid', dir: 'polurso', fundo: 'janvoal' }],
+  ['n04', 'Cômoda espelhada e cama', { esq: 'comesp', dir: 'cama', fundo: 'janvoal', dq: ['perf', 'flbranca'] }],
+  ['n05', 'Cômoda com TV e poltrona com ursinho', { esq: 'comtv', dir: 'polurso', fundo: 'janvoal', dq: ['flbranca'] }],
+  ['n06', 'Guarda-roupa com fundo de banheiro', { esq: 'pent', dir: 'guarda', fundo: 'banho' }],
+  ['n07', 'Poltrona com pelúcia de flor', { esq: 'guardesp', dir: 'polflor', fundo: 'janvoal' }],
+  ['n08', 'Penteadeira e closet com banheiro ao fundo', { esq: 'closet', dir: 'pent', fundo: 'banho', dq: ['lustre'] }],
+  ['n09', 'Cantinho das pelúcias', { esq: 'guarda', dir: 'polpel', fundo: 'janvoal', pel: ['urso', 'coelho', 'nuvem'] }],
+  ['n10', 'Cômoda com flores e poltrona com urso (print)', { esq: 'comesp', dir: 'polurso', fundo: 'janvoal', dq: ['rosas', 'perf'] }],
+  ['n11', 'Guarda-roupa e cômoda com TV', { esq: 'comtv', dir: 'guarda', fundo: 'closet' }],
+  ['n12', 'Closet com tapete decorado', { esq: 'closetvid', dir: 'pent', fundo: 'janvoal', tapete: 'grande' }],
+  ['n13', 'Espelho grande e poltrona com ursinho', { esq: 'espelho', dir: 'polurso', fundo: 'sacada' }],
+  ['n14', 'Arara dourada e penteadeira', { esq: 'arara', dir: 'pent', fundo: 'janvoalrosa', dq: ['lustre'] }],
+  ['n15', 'Closet dourado com tapete oval rosa (print)', { esq: 'aparflor', dir: 'closetdour', fundo: 'janvoal', tapete: 'oval' }],
+  ['n16', 'Closet dourado e poltrona com ursinho', { esq: 'polurso', dir: 'closetdour', fundo: 'janvoal' }],
+  ['n17', 'Cama com painel ripado e cômoda com lírios (print)', { esq: 'camaripa', dir: 'comlirio', fundo: 'janvoal', dq: ['difusor'] }],
+  ['n18', 'Painel ripado e poltrona com ursinho', { esq: 'camaripa', dir: 'polurso', fundo: 'janvoal', dq: ['lirios'] }],
+  ['n19', 'Poltrona de veludo e cômoda fendi com TV (print)', { esq: 'polveludo', dir: 'comtvfendi', fundo: 'janfendi', piso: 'carr' }],
+  ['n20', 'Poltrona de veludo e closet de vidro', { esq: 'polveludo', dir: 'closetvid', fundo: 'janfendi' }],
+];
+const NOVOS_P = {};
+const BASES = {
+  kaw: { pt: 'quarto kawaii fofo, claro e luminoso, paredes rosa bebê bem clarinho com boiserie branca, teto branco com sanca e luz embutida suave', en: 'a bright, airy and cute kawaii bedroom, very pale baby pink walls with white boiserie moldings, a white ceiling with a soft recessed cove light' },
+  kawlav: { pt: 'quarto kawaii fofo, claro e luminoso, paredes lavanda bem clarinho com boiserie branca, teto branco com sanca', en: 'a bright, airy and cute kawaii bedroom, very pale lavender walls with white boiserie moldings, a white ceiling with a soft cove light' },
+  kawmenta: { pt: 'quarto kawaii fofo, claro e luminoso, paredes verde-menta bem clarinho com boiserie branca, teto branco com sanca', en: 'a bright, airy and cute kawaii bedroom, very pale mint green walls with white boiserie moldings, a white ceiling with a soft cove light' },
+  kawpes: { pt: 'quarto kawaii fofo, claro e luminoso, paredes pêssego bem clarinho com boiserie branca, teto branco com sanca', en: 'a bright, airy and cute kawaii bedroom, very pale peach walls with white boiserie moldings, a white ceiling with a soft cove light' },
+  kawceu: { pt: 'quarto kawaii fofo, claro e luminoso, paredes azul-bebê bem clarinho com nuvenzinhas brancas pintadas, teto branco', en: 'a bright, airy and cute kawaii bedroom, very pale baby blue walls with a few soft white painted clouds, a white ceiling' },
+  vid: { pt: 'quarto moderno, claro e sofisticado, paredes off-white e uma parede inteira de vidro do chão ao teto, teto de gesso com sanca', en: 'a bright, sophisticated modern bedroom with off-white walls and one entire wall of floor-to-ceiling glass, a plaster ceiling with a recessed cove light' },
+  sotao: { pt: 'quarto claro no sótão, teto inclinado de madeira pintada de branco com uma claraboia grande deixando entrar luz do dia', en: 'a bright attic bedroom with a sloped white-painted wooden ceiling and a large skylight letting in soft daylight' },
+  japandi: { pt: 'quarto japandi bem claro, paredes de cal off-white, madeira clara natural, linho e muita luz natural', en: 'a very bright Japandi bedroom, off-white limewash walls, light natural oak wood, linen textures and lots of natural light' },
+  hotel: { pt: 'suíte de hotel cinco estrelas clara e luxuosa, paredes off-white com painéis estofados, teto alto com sanca', en: 'a bright luxurious five-star hotel suite, off-white walls with upholstered panels, a high ceiling with a recessed cove light' },
+  paris: { pt: 'quarto parisiense claro, paredes brancas com boiserie clássica, pé-direito alto e portas francesas', en: 'a bright Parisian bedroom, white walls with classic boiserie moldings, high ceilings and French doors' },
+};
+const KAWAII = [
+  ['k01', 'Cama de nuvem e estante de pelúcias', { base: 'kaw', esq: 'camanuvem', dir: 'estpel', fundo: 'janvoalrosa', pel: ['coelho', 'gatinho'] }],
+  ['k02', 'Poltrona de coelhinho e penteadeira kawaii', { base: 'kaw', esq: 'polcoelho', dir: 'penteakaw', fundo: 'janvoal', dq: ['cogumelo'] }],
+  ['k03', 'Cama de laço e poltrona de ursinho', { base: 'kaw', esq: 'camalaco', dir: 'polursoform', fundo: 'janvoalrosa', pel: ['ursob'] }],
+  ['k04', 'Quarto lavanda das pelúcias', { base: 'kawlav', esq: 'cesto', dir: 'comursinho', fundo: 'janvoal', pel: ['unic', 'ovelha'] }],
+  ['k05', 'Cadeira suspensa e cama de nuvem', { base: 'kaw', esq: 'ovo', dir: 'camanuvem', fundo: 'janvoalrosa', pel: ['coelho'] }],
+  ['k06', 'Cabaninha de pelúcias e guarda-roupa', { base: 'kaw', esq: 'tenda', dir: 'guarda', fundo: 'janvoal', pel: ['urso', 'patinho'] }],
+  ['k07', 'Quarto menta com estante de bichinhos', { base: 'kawmenta', esq: 'polursoform', dir: 'estpel', fundo: 'janvoal', pel: ['pinguim'] }],
+  ['k08', 'Penteadeira kawaii e closet de vidro', { base: 'kaw', esq: 'penteakaw', dir: 'closetvid', fundo: 'janvoalrosa', dq: ['laco', 'chinelo'] }],
+  ['k09', 'Cama com dossel e coelhão de pelúcia', { base: 'kaw', esq: 'dossel', dir: 'polcoelho', fundo: 'janvoal', pel: ['coelhog'] }],
+  ['k10', 'Quarto pêssego com gatinhos e cachorrinhos', { base: 'kawpes', esq: 'comursinho', dir: 'polpel', fundo: 'janvoal', pel: ['gatinho', 'cachorro'] }],
+  ['k11', 'Cesto de pelúcias e cama de laço', { base: 'kaw', esq: 'cesto', dir: 'camalaco', fundo: 'janvoalrosa', dq: ['luzinhas', 'almcoelho'] }],
+  ['k12', 'Quarto das nuvens azul-bebê', { base: 'kawceu', esq: 'camanuvem', dir: 'polcoelho', fundo: 'janvoal', pel: ['nuvem', 'ovelha'], dq: ['luzinhas'] }],
+  ['k13', 'Pandinhas e penteadeira kawaii', { base: 'kawmenta', esq: 'penteakaw', dir: 'cesto', fundo: 'janvoal', pel: ['panda'], dq: ['quadkaw'] }],
+  ['k14', 'Quarto rosa com tudo fofo', { base: 'kaw', esq: 'polursoform', dir: 'camanuvem', fundo: 'janvoalrosa', pel: ['coelho', 'gatinho', 'patinho'], dq: ['cogumelo', 'quadkaw', 'almcoelho'] }],
+];
+const VISTA = [
+  ['v01', 'Vidraça com vista da cidade', { base: 'vid', esq: 'polurso', dir: 'cama', fundo: 'vidcidade' }],
+  ['v02', 'Vidraça para o jardim florido', { base: 'vid', esq: 'pent', dir: 'guarda', fundo: 'vidjardim' }],
+  ['v03', 'Vidraça com vista para o mar', { base: 'vid', esq: 'polveludo', dir: 'camaripa', fundo: 'vidmar' }],
+  ['v04', 'Vidraça com cerejeiras floridas', { base: 'vid', esq: 'polcoelho', dir: 'comlirio', fundo: 'vidcereja' }],
+  ['v05', 'Vidraça com montanhas e campo', { base: 'vid', esq: 'ovo', dir: 'cama', fundo: 'vidmont' }],
+  ['v06', 'Vidraça para a piscina', { base: 'vid', esq: 'polflor', dir: 'guarda', fundo: 'vidpisc' }],
+  ['v07', 'Vidraça com telhados de Paris', { base: 'vid', esq: 'pent', dir: 'cama', fundo: 'vidparis' }],
+  ['v08', 'Vista de fora: quarto pela vidraça', { base: 'vid', esq: 'polurso', dir: 'guarda', fundo: 'cabec', quadro: 'fora' }],
+  ['v09', 'Vista de fora: quarto kawaii pela vidraça', { base: 'kaw', esq: 'camanuvem', dir: 'estpel', fundo: 'bois', quadro: 'fora', pel: ['coelho'] }],
+  ['v10', 'Vista de fora: penteadeira e closet', { base: 'vid', esq: 'pent', dir: 'closetdour', fundo: 'espparede', quadro: 'fora' }],
+];
+const ESPECIAL = [
+  ['e01', 'Quarto com dossel e banheira', { esq: 'dossel', dir: 'banheira', fundo: 'janvoal' }],
+  ['e02', 'Quarto no sótão com claraboia', { base: 'sotao', esq: 'cama', dir: 'polurso', fundo: 'janvoal' }],
+  ['e03', 'Quarto de princesa com lustre', { base: 'kaw', esq: 'dossel', dir: 'pent', fundo: 'janvoalrosa', dq: ['lustre', 'rosas'] }],
+  ['e04', 'Cama de nuvem e parede de espelho', { esq: 'camanuvem', dir: 'polveludo', fundo: 'espparede' }],
+  ['e05', 'Closet integrado e banheira', { esq: 'closetvid', dir: 'banheira', fundo: 'banho' }],
+  ['e06', 'Quarto japandi clarinho', { base: 'japandi', esq: 'camaripa', dir: 'aparflor', fundo: 'janvoal', dq: ['planta'] }],
+  ['e07', 'Cadeira suspensa e varanda', { esq: 'ovo', dir: 'cama', fundo: 'sacada' }],
+  ['e08', 'Suíte de hotel cinco estrelas', { base: 'hotel', esq: 'cama', dir: 'polveludo', fundo: 'vidcidade', dq: ['lumi', 'flbranca'] }],
+  ['e09', 'Quarto com sacada florida', { esq: 'polflor', dir: 'cama', fundo: 'sacada', dq: ['rosas'] }],
+  ['e10', 'Quarto parisiense com lustre', { base: 'paris', esq: 'cama', dir: 'comesp', fundo: 'janvoal', dq: ['lustre'] }],
+];
+const GRUPOS_N = [['novo', NOVOS], ['kawaii', KAWAII], ['vista', VISTA], ['especial', ESPECIAL]];
+for (const [cat, arr] of [...GRUPOS_N].reverse()) for (const [id, nome, p] of [...arr].reverse()) { NOVOS_P[id] = p; ENVS.unshift({ id, cat, nome, p, pt: '', en: '' }); }
+const o = (id, pt, en) => ({ id, pt, en });
+const VIEW = ', real outdoor view with natural depth and slight atmospheric haze, lit by the same daylight as the room, subtle natural reflections on the glass, not a painted backdrop or wallpaper';
+const LADO = [o('', 'Nada / do próprio ambiente', ''),
+  o('guarda', 'Guarda-roupa claro', 'a tall light built-in wardrobe with smooth white and cream doors and slim gold handles, floor to ceiling'),
+  o('guardesp', 'Guarda-roupa com portas espelhadas', 'a tall built-in wardrobe with full-length mirrored doors reflecting the bright room'),
+  o('closet', 'Closet aberto com roupas', 'an open walk-in closet with neatly hung clothes, shelves with handbags and shoes and soft LED shelf lighting'),
+  o('closetvid', 'Closet com portas de vidro', 'closet cabinets with glass doors showing neatly organized clothes and handbags, soft warm LED lighting inside'),
+  o('pent', 'Penteadeira com espelho iluminado', 'a white vanity dressing table with a large lighted mirror, a velvet stool and perfume bottles on a mirrored tray'),
+  o('polurso', 'Poltrona com ursinho de pelúcia grande', 'an elegant cream boucle armchair with a big fluffy teddy bear sitting on it'),
+  o('polflor', 'Poltrona com pelúcia de flor grande', 'an elegant cream armchair with a big plush flower cushion on it, a giant soft daisy-shaped plush in pastel pink'),
+  o('polpel', 'Poltrona com várias pelúcias', 'an elegant cream armchair with several cute plush toys sitting on it'),
+  o('comtv', 'Cômoda grande com TV na parede', 'a long low white lacquered dresser with a large flat TV mounted on the wall above it, decorated with a vase of flowers'),
+  o('comesp', 'Cômoda espelhada com perfumes', 'a long glossy mirrored dresser with perfume bottles on a gold tray and fresh flowers in a glass vase'),
+  o('cama', 'Cama com cabeceira estofada', 'the side of a bed with a channel-tufted upholstered headboard, white quilted bedding and a soft throw, next to a round marble side table with a gold base'),
+  o('espelho', 'Espelho de chão grande', 'a large arched full-length floor mirror with a thin gold frame'),
+  o('closetdour', 'Closet de vidro com perfis dourados', 'a long wall of tall glass-front closet cabinets with thin gold frames and warm glowing LED lighting inside, clothes and handbags neatly displayed'),
+  o('aparflor', 'Aparador branco com flores e puff coral', 'a white sideboard with gold handles holding a vase of pink flowers, an arched floor mirror and a round coral pink velvet pouf beside it'),
+  o('camaripa', 'Cama com painel ripado e pendente de vidro', 'the side of a bed with white quilted bedding and a dusty pink pillow, a wooden slatted wall panel with a warm LED strip behind the headboard, a glass globe pendant lamp with a warm bulb hanging over a cream nightstand with a small plant in a gold pot'),
+  o('comlirio', 'Cômoda creme com pés dourados e lírios', 'a long cream lacquered dresser with slim gold legs, pink lilies in a round glass vase and a reed diffuser on top, with softly lit built-in niches above'),
+  o('polveludo', 'Poltrona de veludo nude com mesinha dourada', 'a nude beige velvet armchair with slim gold legs and a dusty pink textured pillow, next to a round gold side table with a white marble top and a potted green plant'),
+  o('comtvfendi', 'Cômoda fendi brilhante com TV', 'a long glossy greige lacquered dresser with many drawers, a plant in a shiny gold pot on top and a large flat TV mounted on the wall above it'),
+  o('camanuvem', '☁️ Cama de nuvem', 'a bed with a fluffy cloud-shaped upholstered headboard in white boucle, white quilted bedding with a pastel pink throw and cute pillows'),
+  o('camalaco', '🎀 Cama com cabeceira de laço', 'a bed with a soft blush pink upholstered headboard shaped like a giant bow, white bedding and heart-shaped pillows'),
+  o('dossel', 'Cama com dossel de voal', 'a bed with a sheer white voile canopy draped from the ceiling, white quilted bedding and soft pastel pillows'),
+  o('polcoelho', '🐰 Poltrona de orelhinhas de coelho', 'a fluffy white boucle armchair with bunny ears on the backrest and a pink plush bunny sitting on it'),
+  o('polursoform', '🧸 Poltrona em forma de ursinho', 'a cozy cream teddy-fabric armchair shaped like a teddy bear, with little round ears on the backrest'),
+  o('estpel', '🐻 Estante cheia de bichinhos', 'a white open shelf wall full of cute plush animals neatly arranged: bunnies, teddy bears, kittens, ducks and lambs'),
+  o('penteakaw', '🎀 Penteadeira kawaii com espelho de nuvem', 'a pastel pink vanity table with a cloud-shaped lighted mirror, a fluffy stool, cute perfume bottles and a small bunny plush'),
+  o('comursinho', 'Cômoda lilás com puxadores de ursinho', 'a pastel lilac dresser with tiny bear-shaped knobs, a bunny-shaped lamp and a vase of flowers on top'),
+  o('cesto', 'Cesto gigante de pelúcias', 'a big white woven basket overflowing with soft plush animals next to a fluffy pouf'),
+  o('tenda', 'Cabaninha com pelúcias', 'a white canopy tent with soft fairy lights and pastel cushions, plush animals peeking out of it'),
+  o('ovo', 'Cadeira suspensa com almofada fofa', 'a white rattan hanging egg chair with a fluffy cream cushion and a small plush bunny'),
+  o('banheira', 'Banheira de pé', 'a white freestanding oval bathtub with gold fixtures, a small stool with towels and flowers beside it'),
+  o('arara', 'Arara dourada com roupas', 'a gold clothing rack with a few pastel outfits on hangers and shoe boxes below'),
+  o('chaise', 'Recamier de veludo', 'a velvet chaise longue in blush pink'),
+  o('cortina', 'Janela com cortina', 'a tall window with sheer white curtains')];
+const OPT = {
+  esq: LADO, dir: LADO,
+  fundo: [o('', 'Do próprio ambiente', ''),
+    o('janvoal', 'Janela grande com voal de ponta a ponta', 'a large wide window covered by sheer white voile curtains running from wall to wall, softly diffusing the daylight'),
+    o('janvoalrosa', 'Janela com voal rosa clarinho', 'a large wide window with pale blush pink sheer voile curtains running from wall to wall'),
+    o('janfendi', 'Janela com voal fendi até o teto', 'a wall of floor-to-ceiling windows with sheer greige taupe voile curtains from wall to wall, a soft blurred city view behind them'),
+    o('banho', 'Porta aberta para o banheiro', 'an open doorway to a bright white marble bathroom with a round mirror and soft light'),
+    o('closet', 'Entrada do closet iluminado', 'an open entrance to an illuminated walk-in closet with hanging clothes'),
+    o('sacada', 'Porta de vidro para a varanda', 'tall glass balcony doors with sheer curtains and soft greenery outside'),
+    o('cabec', 'Cama ao fundo', 'the bed centered against the back wall with a tall upholstered headboard and white quilted bedding'),
+    o('bois', 'Parede com boiserie e quadro', 'a white wall with classic boiserie moldings and a delicate framed artwork'),
+    o('espparede', 'Parede de espelho', 'a full mirrored wall that makes the room look bigger'),
+    o('vidcidade', '🪟 Vidraça com vista da cidade', 'a wall of floor-to-ceiling glass windows with thin frames and a real city skyline outside in soft daylight' + VIEW),
+    o('vidjardim', '🪟 Vidraça para jardim florido', 'a wall of floor-to-ceiling glass windows opening to a lush garden with flowering bushes and green lawn' + VIEW),
+    o('vidmar', '🪟 Vidraça com vista para o mar', 'a wall of floor-to-ceiling glass windows with a calm turquoise sea and soft sky outside' + VIEW),
+    o('vidcereja', '🪟 Vidraça com cerejeiras', 'a wall of floor-to-ceiling glass windows with blooming pink cherry blossom trees right outside' + VIEW),
+    o('vidmont', '🪟 Vidraça com montanhas', 'a wall of floor-to-ceiling glass windows with green rolling hills and soft mountains far away' + VIEW),
+    o('vidpisc', '🪟 Vidraça para a piscina', 'a wall of floor-to-ceiling glass doors opening to a sunny terrace with a turquoise pool and palm trees' + VIEW),
+    o('vidparis', '🪟 Vidraça com telhados de Paris', 'a wall of tall glass French windows with classic Parisian rooftops outside' + VIEW)],
+  pel: [o('urso', 'Ursinho grande', 'a big fluffy light brown teddy bear'), o('ursob', 'Ursinho branco', 'a big fluffy white teddy bear with a satin bow'), o('flor', 'Pelúcia de flor', 'a giant plush flower cushion'), o('coelho', 'Coelhinho', 'a soft plush bunny'), o('nuvem', 'Almofada de nuvem', 'a fluffy cloud-shaped cushion'), o('corac', 'Coração de pelúcia', 'a plush heart pillow'), o('cama', 'Pelúcias na cama', 'a few small plush toys arranged on the bed'), o('gatinho', 'Gatinho', 'a soft plush kitten'), o('cachorro', 'Cachorrinho', 'a fluffy plush puppy'), o('patinho', 'Patinho', 'a little yellow plush duck'), o('pinguim', 'Pinguim', 'a chubby plush penguin'), o('ovelha', 'Ovelhinha', 'a fluffy white plush lamb'), o('unic', 'Unicórnio', 'a pastel plush unicorn'), o('panda', 'Pandinha', 'a cute plush panda'), o('coelhog', 'Coelhão gigante', 'a giant pink plush bunny almost as tall as the armchair')],
+  dq: [o('perf', 'Perfumes na bandeja', 'perfume bottles on a mirrored gold tray'), o('flbranca', 'Flores brancas em vaso de vidro', 'white roses in a glass vase'), o('rosas', 'Rosas rosa no vaso', 'pink roses in a glass vase'), o('lustre', 'Lustre de cristal', 'a small crystal chandelier'), o('lumi', 'Luminária de piso dourada', 'a slim gold floor lamp'), o('quadro', 'Quadro delicado', 'a delicate framed artwork'), o('manta', 'Manta de pelo na poltrona', 'a faux fur throw draped on the armchair'), o('puff', 'Puff de pelo', 'a round fluffy faux fur pouf'), o('bolsas', 'Bolsas na prateleira', 'designer-style handbags displayed on a shelf'), o('saltos', 'Sapatos de salto', 'a pair of elegant heels on the floor near the closet'), o('velas', 'Vela aromática', 'a scented candle in a glass jar'), o('laco', 'Laços de cetim', 'satin bow details'), o('planta', 'Planta em vaso', 'a tall potted plant in a white ceramic pot'), o('lirios', 'Lírios rosa em vaso de vidro', 'pink lilies in a round glass vase'), o('difusor', 'Difusor de varetas', 'a reed diffuser on a gold tray'), o('pendente', 'Pendente de vidro', 'a glass globe pendant lamp with a warm glowing bulb'), o('livros', 'Livros e café', 'a small stack of books and a cup of coffee on a side table'), o('cogumelo', 'Luminária de cogumelo', 'a cute glass mushroom lamp glowing softly'), o('luzinhas', 'Cortina de luzinhas', 'a curtain of tiny warm fairy lights, subtle in the daylight'), o('almcoelho', 'Almofadas de bichinho', 'animal-shaped cushions: a bunny and a bear'), o('chinelo', 'Pantufas de coelhinho', 'fluffy bunny slippers on the floor'), o('quadkaw', 'Quadrinhos fofos', 'small pastel framed prints of cute animals')],
+  estilo: [o('','Do próprio ambiente',''), o('esc','Escandinavo','Scandinavian'), o('par','Parisiense','Parisian'), o('jap','Japandi','Japandi'), o('min','Minimalista moderno','soft modern minimalist'), o('boho','Boho claro','light boho'), o('kaw','Kawaii pastel','kawaii pastel'), o('qlux','Quiet luxury','quiet luxury'), o('prov','Provençal romântico','romantic Provençal'), o('neo','Neoclássico','neoclassical'), o('coast','Coastal moderno','modern coastal'), o('shab','Shabby chic floral','floral shabby chic')],
+  paleta: [o('','Do próprio ambiente',''), o('rosa','rosa bebê e creme','blush pink and cream'), o('lav','lavanda e branco','lavender and white'), o('bege','bege e off-white','beige and off-white'), o('salv','verde sálvia e marfim','sage green and ivory'), o('azul','azul bebê e branco','powder blue and white'), o('pes','pêssego e areia','peach and sand'), o('mant','amarelo manteiga e branco','butter yellow and white'), o('menta','menta e creme','mint and cream'), o('branco','todo branco','all white')],
+  piso: [o('branco','Branco polido','glossy polished white porcelain tile floor','#FAFAFA'), o('offw','Off-white acetinado','satin off-white porcelain tile floor','#F3EEE6'), o('carr','Mármore Carrara','Carrara marble-look porcelain tile floor with soft grey veins','#F1F1F0'), o('cal','Calacatta dourado','Calacatta marble-look porcelain tile floor with subtle gold veins','#F6F1E7'), o('bege','Bege claro fosco','matte light beige porcelain tile floor','#E9DFD0'), o('cinza','Cinza claro fosco','matte light grey porcelain tile floor','#DCDCDC'), o('nude','Rosa nude acetinado','satin nude pink porcelain tile floor','#F0DCD6'), o('mad','Madeira clara (porcelanato)','light wood-look porcelain tile planks','#E2CDB0')],
+  paredes: [o('','Do próprio ambiente',''), o('lisa','branca lisa','smooth white walls'), o('bois','boiserie clássica','white walls with classic boiserie moldings'), o('flor','papel floral delicado','delicate floral wallpaper in pastel tones'), o('ripa','painel ripado claro','light slatted wood wall panel'), o('pastel','tom pastel','soft pastel painted walls'), o('meia','meia parede pastel','two-tone half wall in pastel')],
+  cortina: [o('','Do próprio ambiente',''), o('linho','linho branco translúcido','sheer white linen curtains'), o('voil','voil rosa claro','pale pink voile curtains'), o('creme','creme até o chão','floor-length cream curtains'), o('roman','persiana romana de linho','linen roman blinds'), o('sem','sem cortinas','no curtains, bare tall windows')],
+  moveis: [o('cama','cama estofada','upholstered bed'), o('capit','cabeceira capitonê','tufted headboard'), o('pol','poltrona bouclé','boucle armchair'), o('chaise','chaise de veludo','velvet chaise longue'), o('sofa','sofá de linho','linen sofa'), o('pent','penteadeira branca','white vanity table'), o('esp','espelho de chão em arco','arched full-length floor mirror'), o('arara','arara dourada','gold clothing rack'), o('mesa','mesa lateral de mármore','marble side table'), o('banq','banqueta de veludo','velvet stool'), o('comoda','cômoda branca','white dresser'), o('aparador','aparador','console table'), o('canel','cabeceira estofada canelada','channel-tufted upholstered headboard'), o('espelh','criado-mudo espelhado','mirrored nightstand'), o('redonda','mesinha redonda de mármore com pé dourado','round white marble side table with a gold base')],
+  decor: [o('peonia','peônias em vaso','peonies in a vase'), o('rosas','rosas frescas','fresh roses'), o('cerej','galhos de cerejeira','cherry blossom branches'), o('hort','hortênsias','hydrangeas'), o('pampas','capim dos pampas','pampas grass'), o('livros','livros empilhados','stacked books'), o('ceram','vasos de cerâmica','ceramic vases'), o('velas','velas','candles'), o('quadro','quadros pastel abstratos','framed pastel abstract art'), o('almof','almofadas de cetim','satin pillows'), o('laco','laços de cetim','satin bows'), o('pel','pelúcias','plush toys'), o('nuvem','luminária de nuvem','cloud lamp'), o('oliv','oliveira em vaso','potted olive tree'), o('hortlil','hortênsias lilás em vaso de vidro','purple hydrangeas in a glass vase'), o('peovid','peônias rosa em vaso de vidro','pink peonies in a glass vase'), o('trico','manta de tricô','chunky knit throw on the bed'), o('babado','almofadas com babado','ruffled pillows'), o('matel','roupa de cama matelassê branca','white quilted bedding')],
+  flores: [o('0','Sem flores extras',''), o('1','Toques sutis','a few subtle touches of fresh flowers'), o('2','Arranjos marcantes','generous fresh flower arrangements'), o('3','Muitas flores','an abundance of fresh flowers throughout the space, romantic floral mood')],
+  tapete: [o('','Do próprio ambiente',''), o('la','lã creme','cream wool rug'), o('red','redondo felpudo branco','round shaggy white rug'), o('juta','juta','jute rug'), o('abs','abstrato pastel','pastel abstract rug'), o('sem','sem tapete','no rug, porcelain floor visible'), o('grande','grande e decorado','a large beautiful decorated area rug in soft cream and blush tones with a delicate pattern'), o('pelo','grande felpudo creme','a large plush shaggy cream rug'), o('redrosa','redondo rosa clarinho','a round soft blush pink rug'), o('oval','oval trançado rosa e branco','a large oval braided rug with coral pink and white stripes in the center of the floor')],
+  luz: [o('manha','Luz suave da manhã','soft morning daylight through large windows'), o('nublado','Dia claro difuso','bright diffused daylight'), o('tarde','Tarde suave','gentle soft afternoon window light, still neutral white balance'), o('clarab','Claraboia','airy skylight daylight'), o('estudio','Estúdio difuso','soft even diffused studio lighting'), o('rua', 'Sol natural de rua', 'natural outdoor daylight, soft sun with gentle real shadows'), o('loja', 'Luz de loja / prédio', 'ordinary bright indoor lighting like a real store or building, natural-looking')],
+  quadro: [o('fora','🪟 Vista de fora, pela vidraça','shot from outside the building looking into the bedroom through a huge floor-to-ceiling glass window: real glass with subtle natural reflections of the outdoors and thin window frames, the bright room clearly visible inside, eye-level vertical full-body framing, like a real photo taken from a balcony'), o('lados','Móveis dos lados e fundo no meio','eye-level vertical full-body framing looking straight into the room: the furniture on the left and right sides frames the shot, the back wall with the window in the center background, and a wide clear open area of porcelain floor in the center where a model can stand full-body'), o('minhas','Igual às minhas fotos','eye-level vertical full-body framing: the bed partially visible on one side, the window with sheer curtains on the other side, and a clear open area of floor in the center where a model can stand full-body'), o('aberto','Plano aberto (cômodo inteiro)','wide shot showing the whole room'), o('canto','Canto aconchegante','cozy corner of the room'), o('parede','Parede de destaque','straight-on view of the feature wall'), o('espelho','Área do espelho','the mirror area of the room'), o('modelo','Espaço para modelo de corpo inteiro','eye-level view with a clear open area in the center of the floor where a person could stand full-body'), o('detalhe','Detalhe da decoração','close detail of the decor and textures')],
+  lente: [o('iphone','iPhone (natural)','shot on a high-end iPhone main camera, natural perspective'), o('24','Grande angular 24mm','24mm wide-angle lens, straight verticals'), o('35','35mm','35mm lens, natural perspective'), o('50','50mm (mais fechado)','50mm lens, slightly compressed perspective')],
+  foto: [o('airy','Light & Airy','light and airy photography, bright, clean and fresh'), o('dia','Luz do dia natural','natural daylight photography, true-to-life colors'), o('pastel','Pastel suave','soft pastel photography, delicate muted palette'), o('iph','iPhone casual','candid lifestyle iPhone photo, authentic feel'), o('edit','Editorial clean','clean minimal interior editorial'), o('cat','Catálogo','bright catalog interior photography, evenly lit'), o('real','📱 Foto real de celular','candid everyday smartphone photo, unedited, natural imperfect light, slight phone-camera grain, authentic real-life feel')],
+  aspect: [o('9:16','9:16','9:16 vertical'), o('4:5','4:5','4:5 vertical'), o('1:1','1:1','1:1 square'), o('3:4','3:4','3:4 vertical'), o('16:9','16:9','16:9 horizontal')],
+  uso: [o('vazio','Vazio (sem pessoas)','The room is empty, no people.'), o('espaco','Pronto para a modelo','No people, but leave natural open space for a model to be added later.')],
+};
+const KIT0 = ['aberto', 'canto', 'espelho', 'detalhe'];
+const kitList = () => [isReal() ? 'modelo' : S.quadro === 'lados' ? 'lados' : 'minhas', ...KIT0];
+const CORES_KIT = ['rosa', 'lav', 'menta', 'pes', 'azul', 'mant', 'bege'];
+const MEU = ENVS.filter((e) => e.cat === 'meu');
+const SEMLADOS = { esq: '', dir: '', fundo: '', pel: [], dq: [] };
+function usarNovo(id) { const p = NOVOS_P[id]; S = { ...S, ...SEMLADOS, env: id, tapete: 'sem', quadro: 'lados', piso: S.piso || 'branco', uso: 'espaco', luz: S.luz, ...p }; }
+function usarReal(id) { const e = ENVS.find((x) => x.id === id); S = { ...S, ...SEMLADOS, env: id, estilo: '', paleta: '', paredes: '', cortina: '', tapete: '', moveis: [], decor: [], flores: '0', piso: S.piso || 'branco', quadro: 'modelo', lente: 'iphone', foto: 'real', uso: 'espaco', luz: (e && e.luz) || 'manha' }; }
+const isReal = (s = S) => (ENVS.find((e) => e.id === s.env) || {}).cat === 'real';
+function usarMeu(id) { S = { ...S, ...SEMLADOS, env: id, paleta: '', estilo: '', paredes: '', cortina: '', tapete: '', piso: 'branco', quadro: 'minhas', uso: 'espaco', luz: 'manha' }; }
+
+// ---------- utilidades ----------
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const find = (g, id) => OPT[g].find((x) => x.id === id);
+const ls = { get(k, d) { try { const v = localStorage.getItem('amb.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('amb.' + k, JSON.stringify(v)); } catch {} } };
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copiado ✓ agora cole no ChatGPT'); } catch { toast('Segure o texto do prompt para copiar'); } }
+const PASTEL = ['#FDE1EC', '#EFE6FC', '#E3F4EB', '#FFF1C9', '#FDE7D6', '#E4ECFA'];
+
+// ---------- guardar: banco do app ou este aparelho ----------
+const store = { db: null, base: '', salvos: ls.get('salvos', {}) };
+async function initStore() {
+  try {
+    const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+    const id = user ? await user.id() : null;
+    if (db && id) {
+      const base = 'data/users/' + id + '/app/ambientes';
+      const snap = await db.collection(base).get();
+      const remote = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+      store.db = db; store.base = base;
+      for (const [k, v] of Object.entries(store.salvos)) if (!remote[k]) { try { await db.collection(base).doc(k).set(v); } catch {} remote[k] = v; }
+      store.salvos = remote; ls.set('salvos', remote);
+      render();
+    }
+  } catch {}
+}
+async function salvar(id, obj) {
+  store.salvos = { ...store.salvos, [id]: obj }; ls.set('salvos', store.salvos);
+  if (store.db) { try { await store.db.collection(store.base).doc(id).set(obj); } catch { toast('Salvo só neste aparelho'); } }
+}
+async function apagar(id) {
+  const n = { ...store.salvos }; delete n[id]; store.salvos = n; ls.set('salvos', n);
+  if (store.db) { try { await store.db.collection(store.base).doc(id).delete(); } catch {} }
+}
+
+// ---------- estado ----------
+const DEF = { env: 'n01', esq: 'polurso', dir: 'guarda', fundo: 'janvoal', pel: [], dq: [], estilo: '', paleta: '', piso: 'branco', paredes: '', cortina: '', moveis: [], decor: [], flores: '1', tapete: 'sem', luz: 'manha', quadro: 'lados', lente: 'iphone', foto: 'airy', aspect: '9:16', uso: 'espaco', extra: '', lang: 'en' };
+const st0 = ls.get('estado', null);
+let S = st0 ? { ...DEF, ...SEMLADOS, ...st0 } : { ...DEF };
+if (!ls.get('novos1', false)) { usarNovo('n01'); ls.set('novos1', true); ls.set('meuestilo1', true); }
+// o Natal saiu: limpa o que tinha ficado guardado dele
+{ const ok = (g, v) => !v || OPT[g].some((x) => x.id === v);
+  if (/^[xy]\d\d$/.test(S.env)) usarNovo('n01');
+  for (const g of ['esq', 'dir', 'fundo']) if (!ok(g, S[g])) S[g] = '';
+  if (!ok('luz', S.luz)) S.luz = 'manha';
+  delete S.natal; ls.set('estado', S); }
+let TAB = 'montar', CAT = 'novo', Q = '', armed = '';
+const save = () => ls.set('estado', S);
+
+// ---------- montador ----------
+function build(s = S, quadroOverride, sameRoom) {
+  const env = ENVS.find((e) => e.id === s.env) || ENVS[0];
+  const pt = s.lang === 'pt';
+  const L = (g, id) => { const x = find(g, id); return x ? (pt ? x.pt : x.en) : ''; };
+  const list = (g, ids) => ids.map((i) => L(g, i)).filter(Boolean).join(', ');
+  const q = quadroOverride || s.quadro;
+  const real = env.cat === 'real';
+  const out = [];
+  if (sameRoom) out.push(pt ? 'Mesmo ambiente da imagem anterior: mantenha exatamente a mesma decoração, cores, móveis, luz e piso. Mude apenas o ângulo da câmera.' : 'Same room as the previous image: keep exactly the same decor, colors, furniture, lighting and floor. Only change the camera angle.');
+  out.push((real ? (pt ? 'Foto real de celular, num lugar de verdade: ' : 'Candid real-life smartphone photo of a real place: ') : (pt ? 'Foto realista de interior: ' : 'Photorealistic interior photograph: ')) + (env.p ? (pt ? (BASES[env.p.base] || BASE_NOVO).pt : (BASES[env.p.base] || BASE_NOVO).en) : (pt ? env.pt : env.en)) + '.');
+  const lay = [];
+  if (s.esq) lay.push((pt ? 'do lado esquerdo, ' : 'on the left side, ') + L('esq', s.esq));
+  if (s.dir) lay.push((pt ? 'do lado direito, ' : 'on the right side, ') + L('dir', s.dir));
+  if (s.fundo) lay.push((pt ? 'ao fundo, no centro, ' : 'in the center background, ') + L('fundo', s.fundo));
+  if (lay.length) out.push((pt ? 'Disposição do cômodo: ' : 'Room layout: ') + lay.join('; ') + '.');
+  if (s.pel.length) out.push((pt ? 'Pelúcias fofas: ' : 'Cute plush toys: ') + list('pel', s.pel) + '.');
+  if (s.dq.length) out.push((pt ? 'Decoração do quarto: ' : 'Bedroom decor details: ') + list('dq', s.dq) + '.');
+  if (s.estilo) out.push((pt ? 'Estilo de decoração: ' : 'Decor style: ') + L('estilo', s.estilo) + '.');
+  if (s.paleta) out.push((pt ? 'Paleta de cores: ' : 'Color palette: ') + L('paleta', s.paleta) + (pt ? ', tons claros e delicados.' : ', light and delicate tones.'));
+  if (real && env.chao) out.push((pt ? 'Chão: ' + env.chao[0] : 'Floor: ' + env.chao[1]) + '.');
+  else out.push((pt ? 'Piso: porcelanato ' + find('piso', s.piso).pt.toLowerCase() + ' em placas grandes, limpo e com reflexo suave (o piso é sempre de porcelanato).' : 'Floor: ' + L('piso', s.piso) + ', large-format tiles, clean with a soft natural sheen (the floor is always porcelain tile).'));
+  if (s.paredes) out.push((pt ? 'Paredes: ' : 'Walls: ') + L('paredes', s.paredes) + '.');
+  if (s.cortina) out.push((pt ? 'Cortinas: ' : 'Curtains: ') + L('cortina', s.cortina) + '.');
+  if (s.moveis.length) out.push((pt ? 'Móveis: ' : 'Furniture: ') + list('moveis', s.moveis) + '.');
+  if (s.decor.length) out.push((pt ? 'Decoração: ' : 'Decor: ') + list('decor', s.decor) + '.');
+  if (s.flores !== '0') out.push(pt ? 'Flores: ' + find('flores', s.flores).pt.toLowerCase() + ' de flores frescas.' : 'Flowers: ' + L('flores', s.flores) + '.');
+  if (s.tapete) out.push((pt ? 'Tapete: ' : 'Rug: ') + L('tapete', s.tapete) + '.');
+  if (s.extra) out.push((pt ? 'Detalhes extras: ' : 'Extra details: ') + s.extra);
+  out.push((pt ? 'Luz: ' : 'Lighting: ') + L('luz', s.luz) + (pt ? '. Ambiente claro e iluminado, balanço de branco neutro, sombras suaves.' : '. Bright, light-filled space, neutral white balance, soft gentle shadows.'));
+  out.push((pt ? 'Enquadramento: ' : 'Composition: ') + L('quadro', q) + '; ' + L('lente', s.lente) + '.');
+  out.push(pt ? (s.uso === 'vazio' ? 'O ambiente está vazio, sem pessoas.' : 'Sem pessoas, mas deixe um espaço livre e natural para uma modelo ser adicionada depois.') : L('uso', s.uso));
+  out.push((pt ? 'Estilo fotográfico: ' : 'Photographic style: ') + L('foto', s.foto) + (pt ? '. Parece uma foto real, texturas naturais e nítidas, cores fiéis.' : '. Looks like a real photograph, natural crisp textures, true-to-life colors.'));
+  if (real) { out.push(pt ? REAL_LINE.pt : REAL_LINE.en); out.push(pt ? REAL_AVOID.pt : REAL_AVOID.en); }
+  else out.push(pt ? 'Evite: ambiente escuro, tons amarelados, saturação exagerada, bagunça, aparência de render 3D, perspectiva distorcida, linhas tortas, textos, logotipos, marcas d’água.' : 'Avoid: dark or moody lighting, yellow color cast, oversaturation, clutter, 3D render or CGI look, distorted perspective, warped lines, text, logos, watermarks.');
+  out.push((pt ? 'Formato da imagem: ' : 'Image format: ') + L('aspect', s.aspect) + '.');
+  return out.join('\n');
+}
+
+// ---------- interface ----------
+const chips = (g, val, multi) => '<div class="row">' + OPT[g].map((x) => '<button class="chip" data-g="' + g + '" data-v="' + esc(x.id) + '"' + (multi ? ' data-multi="1"' : '') + ' aria-pressed="' + (multi ? val.includes(x.id) : val === x.id) + '">' + esc(x.pt) + '</button>').join('') + '</div>';
+const sel = (g, val) => '<select data-sel="' + g + '">' + OPT[g].map((x) => '<option value="' + esc(x.id) + '"' + (x.id === val ? ' selected' : '') + '>' + esc(x.pt) + '</option>').join('') + '</select>';
+const descNovo = (p) => [p.esq && find('esq', p.esq).pt.toLowerCase() + ' à esquerda', p.dir && find('dir', p.dir).pt.toLowerCase() + ' à direita', p.fundo && find('fundo', p.fundo).pt.toLowerCase() + ' ao fundo'].filter(Boolean).join(', ');
+const envCard = (e, i, acts) => '<div class="env"' + (e.id === S.env ? ' aria-current="true"' : '') + '><div class="sw" style="background:' + PASTEL[i % 6] + '">' + CATS[e.cat][0] + '</div><div><b>' + esc(e.nome) + '</b><small>' + esc(CATS[e.cat][1]) + ' · ' + esc(e.p ? descNovo(e.p) : e.pt) + '</small>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div></div>';
+
+function vMontar() {
+  const env = ENVS.find((e) => e.id === S.env) || ENVS[0];
+  const left =
+    '<div class="card"><h3>📱 Lugares reais</h3><p class="lbl" style="margin:0 0 8px;font-weight:600">No estilo da foto que vende: quarto brasileiro comum, não decorado, porcelanato brilhante e luz do dia.</p><div class="row">' + ENVS.filter((e) => e.cat === 'real').map((e) => '<button class="chip" data-real="' + e.id + '" aria-pressed="' + (S.env === e.id) + '">' + esc(e.nome) + '</button>').join('') + '</div></div>' +
+    '<div class="card"><h3>🧸 Novos ambientes</h3><p class="lbl" style="margin:0 0 8px;font-weight:600">Móveis dos dois lados, janela com voal ou banheiro ao fundo, porcelanato claro e espaço livre no meio para a modelo.</p><div class="row">' + ENVS.filter((e) => e.cat === 'novo').map((e) => '<button class="chip" data-novo="' + e.id + '" aria-pressed="' + (S.env === e.id) + '">' + esc(e.nome) + '</button>').join('') + '</div></div>' +
+    [['kawaii', '🐰 Kawaii', 'Bichinhos de pelúcia, móveis fofos e paredes pastel clarinhas, mas com cara de foto real.'], ['vista', '🪟 Vidraça grande', 'Paredes de vidro com vista de verdade lá fora, ou a foto feita de fora, olhando o quarto pela vidraça.'], ['especial', '✨ Quartos especiais', 'Dossel, banheira, sótão, princesa, hotel e outros quartos diferentes.']].map(([c, t, d]) => '<div class="card"><h3>' + t + '</h3><p class="lbl" style="margin:0 0 8px;font-weight:600">' + d + '</p><div class="row">' + ENVS.filter((e) => e.cat === c).map((e) => '<button class="chip" data-novo="' + e.id + '" aria-pressed="' + (S.env === e.id) + '">' + esc(e.nome) + '</button>').join('') + '</div></div>').join('') +
+    '<div class="card"><h3>🪞 Monte o cenário</h3><div class="two"><label class="f">⬅️ Lado esquerdo' + sel('esq', S.esq) + '</label><label class="f">➡️ Lado direito' + sel('dir', S.dir) + '</label><label class="f">🪟 Fundo' + sel('fundo', S.fundo) + '</label><label class="f">Tapete' + sel('tapete', S.tapete) + '</label></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn sm" data-act="inverter">⇄ Trocar os lados</button><button class="btn sm" data-act="sorteio">🎲 Sortear cenário</button></div>' +
+    '<div class="lbl">🧸 Pelúcias</div>' + chips('pel', S.pel, true) + '<div class="lbl">🎀 Decoração do quarto</div>' + chips('dq', S.dq, true) + '</div>' +
+    '<div class="card"><h3>💗 Meu estilo de quarto</h3><p class="lbl" style="margin:0 0 8px;font-weight:600">Cama clara de um lado, janela com cortina do outro, porcelanato branco polido e espaço para a modelo no meio.</p><div class="row">' + MEU.map((e) => '<button class="chip" data-meu="' + e.id + '" aria-pressed="' + (S.env === e.id) + '">' + esc(e.nome.replace('Quarto ', '')) + '</button>').join('') + '</div></div>' +
+    '<div class="card"><h3>🏠 Ambiente base</h3>' + envCard(env, ENVS.indexOf(env)) +
+    '<div class="row" style="margin-top:10px"><button class="btn sm" data-tab="biblio">🌸 Trocar ambiente</button><button class="btn sm" data-act="surpresa">🎲 Surpreenda-me</button></div></div>' +
+    '<div class="card"><h3>✨ Estilo e cores</h3><div class="two"><label class="f">Estilo de decoração' + sel('estilo', S.estilo) + '</label><label class="f">Paleta' + sel('paleta', S.paleta) + '</label></div></div>' +
+    '<div class="card"><h3>🤍 Piso de porcelanato</h3><div class="floor">' + OPT.piso.map((x) => '<button class="tile" data-g="piso" data-v="' + x.id + '" aria-pressed="' + (S.piso === x.id) + '"><i style="background:linear-gradient(135deg,' + pisoCor(x.id) + ' 55%,#fff)"></i>' + esc(x.pt) + '</button>').join('') + '</div></div>' +
+    '<div class="card"><h3>🪟 Paredes e cortinas</h3><div class="two"><label class="f">Paredes' + sel('paredes', S.paredes) + '</label><label class="f">Cortinas' + sel('cortina', S.cortina) + '</label></div></div>' +
+    '<div class="card"><h3>🛋️ Móveis</h3>' + chips('moveis', S.moveis, true) + '</div>' +
+    '<div class="card"><h3>🌷 Decoração e flores</h3>' + chips('decor', S.decor, true) + '<div class="lbl">Quantidade de flores</div>' + chips('flores', S.flores) + '</div>' +
+    '<div class="card"><h3>☀️ Luz</h3>' + chips('luz', S.luz) + '</div>' +
+    '<div class="card"><h3>📷 Foto</h3><div class="lbl" style="margin-top:0">Enquadramento</div>' + chips('quadro', S.quadro) +
+    '<div class="two" style="margin-top:12px"><label class="f">Lente' + sel('lente', S.lente) + '</label><label class="f">Estilo fotográfico' + sel('foto', S.foto) + '</label></div>' +
+    '<div class="lbl">Formato</div>' + chips('aspect', S.aspect) + '<div class="lbl">Uso</div>' + chips('uso', S.uso) +
+    '<label class="f" style="margin-top:12px">Detalhe extra (opcional)<textarea data-in="extra" placeholder="ex.: uma mesinha com café e macarons perto da janela">' + esc(S.extra) + '</textarea></label>' +
+    '<div class="row" style="margin-top:12px"><button class="btn sm ghost" data-act="limpar">Recomeçar</button></div></div>';
+  const KIT = kitList(); const kit = KIT.map((q, i) => { const t = build(S, q, i > 0); return '<div class="k"><div class="row" style="justify-content:space-between"><b>' + (i + 1) + '. ' + esc(find('quadro', q).pt) + '</b><button class="btn sm main" data-kit="' + q + '">📋 Copiar</button></div><details><summary class="lbl" style="cursor:pointer;margin:4px 0 0">ver prompt</summary><pre>' + esc(t) + '</pre></details></div>'; }).join('');
+  const right = '<div class="prompt" id="prompt"><div class="row" style="justify-content:space-between"><h2>Prompt do ambiente</h2><span class="badge">' + esc(S.aspect) + '</span></div>' +
+    '<div class="row" style="margin-top:10px"><button class="chip" data-lang="en" aria-pressed="' + (S.lang === 'en') + '">Inglês (recomendado)</button><button class="chip" data-lang="pt" aria-pressed="' + (S.lang === 'pt') + '">Português</button></div>' +
+    '<pre id="txt">' + esc(build()) + '</pre>' +
+    '<div class="row"><button class="btn main" data-act="copiar">📋 Copiar prompt</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir o ChatGPT ↗</a><button class="btn ghost" data-act="salvar">♡ Salvar</button></div>' +
+    '<div class="fixed">Fixo em todos os prompts: piso de porcelanato, ambiente claro, sem textos nem marcas d’água.</div>' +
+    '<ol class="steps"><li>Copie e cole no <b>ChatGPT</b> (pode pedir: "crie esta imagem").</li><li>Gostou? Use o <b>kit de ângulos</b> abaixo, na mesma conversa, para ter o mesmo cômodo de vários lados.</li></ol>' +
+    '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">🎨 Mesmo quarto em outras cores (' + MEU.length + ' prompts)</summary><div class="kit">' + MEU.map((e) => '<div class="k"><div class="row" style="justify-content:space-between"><b>' + esc(e.nome) + '</b><button class="btn sm main" data-copymeuestilo="' + e.id + '">📋 Copiar</button></div></div>').join('') + '</div></details>' +
+    '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">📐 Kit de ângulos do mesmo ambiente (5 prompts)</summary><div class="kit">' + kit + '</div></details></div>';
+  return '<div class="grid"><div>' + left + '</div><div class="sticky">' + right + '</div></div>';
+}
+function pisoCor(id) { return { branco: '#FFFFFF', offw: '#F3EEE6', carr: '#ECECEB', cal: '#F4ECDD', bege: '#E6D9C6', cinza: '#D6D6D6', nude: '#EFD6CF', mad: '#DFC7A6' }[id] || '#fff'; }
+
+function vBiblio() {
+  const list = ENVS.filter((e) => (!CAT || e.cat === CAT) && (!Q || (e.nome + e.pt).toLowerCase().includes(Q)));
+  return '<div class="card"><input data-q placeholder="Buscar ambiente…" value="' + esc(Q) + '"><div class="row" style="margin-top:10px"><button class="chip" data-cat="" aria-pressed="' + (!CAT) + '">Todos</button>' + Object.entries(CATS).map(([id, [ic, n]]) => '<button class="chip" data-cat="' + id + '" aria-pressed="' + (CAT === id) + '">' + ic + ' ' + esc(n) + '</button>').join('') + '</div></div>' +
+    '<div class="lib">' + list.map((e) => envCard(e, ENVS.indexOf(e), '<button class="btn sm main" data-env="' + e.id + '">Usar</button><button class="btn sm ghost" data-copyenv="' + e.id + '">📋 Copiar direto</button>')).join('') + '</div>' + (list.length ? '' : '<div class="empty">Nenhum ambiente encontrado.</div>');
+}
+
+function vMeus() {
+  const items = Object.entries(store.salvos).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.t || 0) - (a.t || 0));
+  if (!items.length) return '<div class="empty">🌸 Nenhum ambiente salvo ainda. Monte um e toque em ♡ Salvar.</div>';
+  return '<div class="lib">' + items.map((it, i) => { const e = ENVS.find((x) => x.id === it.s.env) || ENVS[0]; return '<div class="env"><div class="sw" style="background:' + PASTEL[i % 6] + '">' + CATS[e.cat][0] + '</div><div><b>' + esc(it.nome) + '</b><small>' + esc(e.nome) + ' · porcelanato ' + esc(find('piso', it.s.piso)?.pt.toLowerCase() || '') + '</small><div class="acts"><button class="btn sm main" data-copymeu="' + it.id + '">📋 Copiar</button><button class="btn sm" data-abrir="' + it.id + '">Editar</button>' + (armed === it.id ? '<button class="btn sm" style="color:#C94C6C" data-apagar="' + it.id + '">Confirmar exclusão</button>' : '<button class="btn sm ghost" data-arm="' + it.id + '">Excluir</button>') + '</div></div></div>'; }).join('') + '</div>';
+}
+
+// ---------- modelo ----------
+const MOPT = {
+  corpo: [o('curvi', 'Curvilínea: coxa grossa, sem barriga', 'a natural curvy mid-size figure: thick full thighs, wide hips, a flat belly with no belly bulge, softly rounded arms, a little chubby but not exaggerated, realistic proportions'),
+    o('cheinha', 'Mais cheinha, sem exagero', 'a natural mid-size to slightly plus-size curvy figure: thick full thighs, wide hips, soft full arms, a flat belly with no belly bulge, a little chubby but never exaggerated'),
+    o('violao', 'Violão, cintura bem marcada', 'a natural hourglass curvy figure: a defined waist, wide hips, thick full thighs, a flat belly and softly full arms, realistic proportions')],
+  idade: [o('20', '22 a 27 anos', 'in her mid twenties'), o('30', '28 a 34 anos', 'around thirty years old'), o('38', '35 a 42 anos', 'in her late thirties')],
+  pele: [o('clara', 'Clara', 'fair skin with warm undertones'), o('morclara', 'Morena clara', 'light tan olive skin'), o('jambo', 'Morena jambo', 'warm medium brown skin'), o('bronze', 'Bronzeada', 'sun-kissed golden tanned skin'), o('negra', 'Negra', 'deep brown skin with a natural glow')],
+  quadro: [o('pescoco', 'Do pescoço para baixo', 'cropped from the neck down: the frame starts just below the chin, the face is NOT visible, the whole body is visible down to the feet, vertical full-body fashion framing'),
+    o('inteira', 'Inteira, com rosto', 'full body from head to toe with the face visible, a natural relaxed expression and a soft smile, vertical full-body fashion framing'),
+    o('costas', 'De costas, mostrando o cabelo', 'full body from behind, head to toe, showing the hairstyle and the back of the outfit, face not visible, vertical full-body framing'),
+    o('meio', 'Da cintura para cima, sem rosto', 'cropped from the neck down to mid-thigh, the face is NOT visible, close enough to show fabric details')],
+  cor: [o('castesc', 'Castanho escuro', 'dark brown'), o('preto', 'Preto', 'soft black'), o('ilum', 'Castanho iluminado', 'brown with soft caramel highlights'), o('mel', 'Loiro mel', 'honey blonde'), o('loiro', 'Loiro claro', 'light golden blonde'), o('ruivo', 'Ruivo acobreado', 'copper red')],
+  textura: [o('liso', 'Liso', 'straight'), o('ondulado', 'Ondulado', 'wavy'), o('cacheado', 'Cacheado', 'curly'), o('crespo', 'Crespo', 'coily natural afro-textured')],
+  pente: [o('solto', 'Solto natural', 'worn down and natural, long and healthy'),
+    o('ondas', 'Ondas soltas', 'long, in soft loose beach waves'),
+    o('coquedesp', 'Coque despojado alto', 'in a messy high bun with loose strands falling softly'),
+    o('coquebaixo', 'Coque baixo bagunçado', 'in a messy low bun at the nape with a few loose strands'),
+    o('coquelaco', 'Coque com laço de cetim', 'in a soft low bun tied with a satin bow'),
+    o('piranha', 'Coque com piranha', 'twisted up and held with a large claw clip, casual and effortless'),
+    o('meiopreso', 'Meio preso com piranha', 'half up half down, held with a small claw clip'),
+    o('meiolaco', 'Meio preso com laço', 'half up half down with a cute satin bow'),
+    o('rabo', 'Rabo de cavalo alto liso', 'in a sleek high ponytail'),
+    o('rabobaixo', 'Rabo baixo com laço', 'in a low ponytail tied with a satin ribbon'),
+    o('rabobolha', 'Rabo bolha', 'in a long bubble ponytail with small elastic bands'),
+    o('boxeadora', 'Duas tranças embutidas', 'in two Dutch boxer braids close to the scalp'),
+    o('lateral', 'Trança lateral', 'in a loose side braid over one shoulder'),
+    o('espinha', 'Trança espinha de peixe', 'in a soft loose fishtail braid'),
+    o('boxbraids', 'Box braids longas', 'in long box braids reaching the waist'),
+    o('nago', 'Tranças nagô', 'in neat cornrow braids'),
+    o('chuquinhas', 'Chuquinhas (dois coquinhos)', 'in two cute space buns on top of the head'),
+    o('cachos', 'Cachos volumosos soltos', 'big voluminous defined curls worn down'),
+    o('blackpower', 'Black power', 'a big natural rounded afro'),
+    o('franja', 'Solto com franja cortininha', 'worn down with soft curtain bangs'),
+    o('lenco', 'Com lenço de seda', 'worn down with a silk scarf tied as a headband'),
+    o('tiara', 'Com tiara acolchoada', 'worn down with a padded satin headband')],
+  roupa: [o('foto', 'A roupa da minha foto (anexe a peça)', 'wearing EXACTLY the garment from the attached product photo: keep the same color, print, fabric, texture, length, neckline, buttons and fit, do not change or invent any detail of the clothing'),
+    o('malha', 'Conjunto de malha bege', 'wearing a beige ribbed knit two-piece set'),
+    o('jeans', 'Body preto e calça jeans', 'wearing a black bodysuit and high-waisted light blue jeans'),
+    o('vestido', 'Vestido midi liso', 'wearing a plain midi dress in soft blush pink'),
+    o('alfaiataria', 'Cropped e calça de alfaiataria', 'wearing a white cropped top and off-white wide-leg tailored trousers'),
+    o('pijama', 'Pijama de cetim', 'wearing a satin pajama set with shorts in champagne'),
+    o('fitness', 'Legging e top fitness', 'wearing a matching seamless legging and sports top set in lilac')],
+  pose: [o('frente', 'De frente, natural', 'standing facing the camera in a relaxed natural pose, weight on one leg'),
+    o('cintura', 'Mão na cintura', 'standing in a three-quarter angle with one hand on her waist'),
+    o('andando', 'Andando', 'walking naturally toward the camera, mid-step'),
+    o('ombro', 'Olhando por cima do ombro', 'turned slightly away, glancing over her shoulder'),
+    o('cabelo', 'Mão no cabelo', 'standing with one hand gently touching her hair'),
+    o('sentada', 'Sentada na poltrona', 'sitting relaxed on an armchair, legs crossed'),
+    o('espelho', 'Selfie no espelho', 'taking a mirror selfie with a phone that covers her face')],
+  unhas: [o('nude', 'Unhas nude', 'neat nude manicure'), o('franc', 'Francesinha', 'a clean French manicure'), o('rosa', 'Rosa clarinho', 'a soft pale pink manicure'), o('verm', 'Vermelhas', 'a classic red manicure'), o('', 'Sem destaque', '')],
+  acess: [o('pulseira', 'Pulseiras douradas finas', 'thin gold bracelets'), o('colar', 'Colar delicado', 'a delicate gold necklace'), o('argola', 'Brinco de argola', 'small gold hoop earrings'), o('relogio', 'Relógio dourado', 'a slim gold watch'), o('bolsa', 'Bolsa pequena', 'a small structured handbag'), o('sandalia', 'Sandália nude', 'nude strappy sandals'), o('tenis', 'Tênis branco', 'clean white sneakers'), o('salto', 'Salto fino', 'elegant thin heels')],
+  cena: [o('ambiente', '🏠 O ambiente que montei', ''), o('estudio', 'Estúdio branco', 'a bright seamless white photo studio with soft diffused light and a polished white porcelain tile floor'), o('parede', 'Parede off-white simples', 'standing in front of a plain off-white wall on a polished white porcelain tile floor, soft natural daylight'), o('provador', 'Provador com espelho grande', 'a bright fitting room with a large floor-length mirror, a soft beige curtain and a polished porcelain tile floor')],
+  aspect: OPT.aspect,
+};
+const MDEF = { corpo: 'curvi', idade: '30', pele: 'morclara', quadro: 'pescoco', cor: 'castesc', textura: 'ondulado', pente: 'coquedesp', roupa: 'foto', pose: 'frente', unhas: 'nude', acess: ['pulseira'], cena: 'ambiente', aspect: '9:16', extra: '' };
+let M = { ...MDEF, ...ls.get('modelo', {}) };
+const msave = () => ls.set('modelo', M);
+const MPRE = [
+  ['Coque despojado, sem rosto', { quadro: 'pescoco', pente: 'coquedesp', cor: 'castesc', textura: 'ondulado', pele: 'morclara' }],
+  ['Duas tranças, inteira', { quadro: 'inteira', pente: 'boxeadora', cor: 'mel', textura: 'liso', pele: 'clara' }],
+  ['Box braids, inteira', { quadro: 'inteira', pente: 'boxbraids', cor: 'preto', textura: 'crespo', pele: 'negra' }],
+  ['Cachos soltos, inteira', { quadro: 'inteira', pente: 'cachos', cor: 'ilum', textura: 'cacheado', pele: 'jambo' }],
+  ['Rabo baixo com laço, de costas', { quadro: 'costas', pente: 'rabobaixo', cor: 'castesc', textura: 'liso', pele: 'morclara' }],
+  ['Piranha, sem rosto', { quadro: 'pescoco', pente: 'piranha', cor: 'ilum', textura: 'ondulado', pele: 'bronze' }],
+  ['Loira de ondas, inteira', { quadro: 'inteira', pente: 'ondas', cor: 'loiro', textura: 'ondulado', pele: 'clara' }],
+  ['Ruiva coque baixo, de costas', { quadro: 'costas', pente: 'coquebaixo', cor: 'ruivo', textura: 'ondulado', pele: 'clara' }],
+  ['Chuquinhas fofas, inteira', { quadro: 'inteira', pente: 'chuquinhas', cor: 'castesc', textura: 'liso', pele: 'jambo', roupa: 'pijama' }],
+  ['Trança lateral, sem rosto', { quadro: 'pescoco', pente: 'lateral', cor: 'mel', textura: 'ondulado', pele: 'morclara' }],
+];
+const MKIT = [['frente', 'De frente'], ['cintura', 'Mão na cintura'], ['andando', 'Andando'], ['ombro', 'Por cima do ombro'], ['espelho', 'Selfie no espelho']];
+const mfind = (g, id) => MOPT[g].find((x) => x.id === id);
+function cenaAmb(pt) {
+  const skip = /^(Composition|Enquadramento|No people|Sem pessoas|The room is empty|O ambiente está vazio|Photographic style|Estilo fotográfico|Avoid|Evite|Image format|Formato|Same room|Mesmo ambiente)/;
+  return build(S).split('\n').filter((l) => !skip.test(l)).map((l) => l.replace(/^(Photorealistic interior photograph|Candid real-life smartphone photo of a real place): /, 'Setting: ').replace(/^(Foto realista de interior|Foto real de celular, num lugar de verdade): /, 'Cenário: ')).join('\n');
+}
+function mbuild(m = M, poseOverride, same) {
+  const pt = S.lang === 'pt';
+  const L = (g, id) => { const x = mfind(g, id); return x ? (pt ? x.pt.toLowerCase() : x.en) : ''; };
+  const out = [];
+  if (same) out.push(pt ? 'Mesma mulher da imagem anterior: mantenha exatamente o mesmo corpo, tom de pele, cabelo, penteado, roupa e cenário. Mude apenas a pose.' : 'Same woman as the previous image: keep exactly the same body, skin tone, hair, hairstyle, outfit and setting. Only change the pose.');
+  out.push(pt ? 'Foto ultra-realista de uma pessoa real, como uma foto de moda tirada no iPhone sem retoque. Não é CGI, nem ilustração, nem boneca.' : 'Ultra-realistic photo of a real person, like an unretouched iPhone fashion photo. Not CGI, not an illustration, not a doll.');
+  out.push(pt ? 'Modelo: uma mulher brasileira adulta real, ' + L('idade', m.idade) + ', pele ' + L('pele', m.pele) + ', ' + { curvi: 'corpo curvilíneo natural: coxas grossas, quadril largo, barriga lisa sem pochete, braços levemente cheinhos, um pouco gordinha mas sem exagero', cheinha: 'corpo mais cheinho e curvilíneo: coxas grossas, quadril largo, braços cheinhos, barriga lisa sem pochete, gordinha mas nunca exagerada', violao: 'corpo violão natural: cintura marcada, quadril largo, coxas grossas, barriga lisa e braços levemente cheinhos' }[m.corpo] + ', proporções reais.' : 'Model: a real adult Brazilian woman ' + L('idade', m.idade) + ', ' + L('pele', m.pele) + ', with ' + L('corpo', m.corpo) + '.');
+  const semRosto = m.quadro === 'pescoco' || m.quadro === 'meio';
+  const hair = pt ? L('cor', m.cor) + ', ' + L('textura', m.textura) + ', penteado: ' + L('pente', m.pente) : L('cor', m.cor) + ' ' + L('textura', m.textura) + ' hair ' + mfind('pente', m.pente).en;
+  out.push(semRosto ? (pt ? 'Cabelo (aparece só onde cai nos ombros e nas costas): ' + hair + '.' : 'Hair (visible only where it falls on the neck, shoulders and back): ' + hair + '.') : (pt ? 'Cabelo: ' + hair + ', fios naturais com frizz leve e mechas soltas reais.' : 'Hair: ' + hair + ', natural strands with slight flyaways, real hair texture.'));
+  out.push((pt ? 'Roupa: ' : 'Outfit: ') + L('roupa', m.roupa) + '.');
+  out.push((pt ? 'Pose: ' : 'Pose: ') + L('pose', poseOverride || m.pose) + '.');
+  const det = [m.unhas && L('unhas', m.unhas), ...(m.acess || []).map((a) => L('acess', a))].filter(Boolean);
+  if (det.length) out.push((pt ? 'Detalhes: ' : 'Details: ') + det.join(', ') + '.');
+  if (m.extra) out.push((pt ? 'Extra: ' : 'Extra: ') + m.extra);
+  out.push(m.cena === 'ambiente' ? cenaAmb(pt) : (pt ? 'Cenário: ' : 'Setting: ') + L('cena', m.cena) + '.');
+  out.push((pt ? 'Enquadramento: ' : 'Framing: ') + L('quadro', m.quadro) + (pt ? '; câmera principal de iPhone, perspectiva natural, altura do peito.' : '; shot on a high-end iPhone main camera at chest height, natural perspective.'));
+  out.push(pt ? 'Realismo: pele com textura real, poros visíveis, pequenas imperfeições naturais, dobrinhas naturais onde o corpo dobra, sem pele de plástico, sem aerógrafo, mãos naturais com cinco dedos, tecido com caimento e amassadinhos reais.' : 'Realism: real skin texture with visible pores, tiny natural imperfections and subtle natural skin folds where the body bends, no plastic or airbrushed skin, natural hands with five fingers, real fabric drape with natural creases.');
+  out.push(pt ? 'Estilo fotográfico: light & airy, luz natural suave, cores fiéis, parece uma foto de verdade postada por uma criadora de moda.' : 'Photographic style: light and airy, soft natural light, true-to-life colors, looks like a real photo posted by a fashion creator.');
+  out.push(pt ? 'Evite: aparência de CGI ou 3D, pele de boneca, rosto perfeito demais, corpo exagerado, dedos a mais, membros distorcidos, textos, logotipos, marcas d’água.' : 'Avoid: CGI or 3D look, doll-like or plastic skin, overly perfect face, exaggerated body proportions, extra fingers, distorted limbs, text, logos, watermarks.');
+  out.push((pt ? 'Formato da imagem: ' : 'Image format: ') + L('aspect', m.aspect) + '.');
+  return out.join('\n');
+}
+const mchips = (g, multi) => '<div class="row">' + MOPT[g].map((x) => '<button class="chip" data-mg="' + g + '" data-v="' + esc(x.id) + '"' + (multi ? ' data-multi="1"' : '') + ' aria-pressed="' + (multi ? M[g].includes(x.id) : M[g] === x.id) + '">' + esc(x.pt) + '</button>').join('') + '</div>';
+const msel = (g) => '<select data-msel="' + g + '">' + MOPT[g].map((x) => '<option value="' + esc(x.id) + '"' + (x.id === M[g] ? ' selected' : '') + '>' + esc(x.pt) + '</option>').join('') + '</select>';
+function vModelo() {
+  const env = ENVS.find((e) => e.id === S.env) || ENVS[0];
+  const left =
+    '<div class="card"><h3>💃 Modelos prontas</h3><p class="lbl" style="margin:0 0 8px;font-weight:600">Mulher real, curvilínea, coxa grossa, sem barriga, cheinha sem exagero. Toque e ajuste do seu jeito.</p><div class="row">' + MPRE.map(([n], i) => '<button class="chip" data-mpre="' + i + '">' + esc(n) + '</button>').join('') + '</div></div>' +
+    '<div class="card"><h3>👗 Corpo e enquadramento</h3><div class="lbl">Corpo</div>' + mchips('corpo') + '<div class="lbl">Como aparece</div>' + mchips('quadro') + '<div class="two" style="margin-top:12px"><label class="f">Tom de pele' + msel('pele') + '</label><label class="f">Idade' + msel('idade') + '</label></div></div>' +
+    '<div class="card"><h3>💇‍♀️ Cabelo e penteado</h3><div class="two"><label class="f">Cor' + msel('cor') + '</label><label class="f">Textura' + msel('textura') + '</label></div><div class="lbl">Penteado</div>' + mchips('pente') + '</div>' +
+    '<div class="card"><h3>🛍️ Roupa e pose</h3><label class="f">Roupa' + msel('roupa') + '</label>' + (M.roupa === 'foto' ? '<p class="lbl" style="font-weight:600;margin:6px 0 0">No ChatGPT, anexe a foto da peça junto com o prompt.</p>' : '') + '<div class="lbl">Pose</div>' + mchips('pose') + '<div class="lbl">Unhas</div>' + mchips('unhas') + '<div class="lbl">Acessórios</div>' + mchips('acess', true) + '</div>' +
+    '<div class="card"><h3>🏠 Onde ela está</h3>' + mchips('cena') + (M.cena === 'ambiente' ? '<p class="lbl" style="font-weight:600;margin:8px 0 0">Usando: ' + esc(env.nome) + '. Troque o ambiente na aba ✨ Montar.</p>' : '') + '<div class="two" style="margin-top:12px"><label class="f">Formato' + msel('aspect') + '</label><label class="f">Detalhe extra<input data-min="extra" value="' + esc(M.extra) + '" placeholder="ex.: segurando uma xícara"></label></div><div class="row" style="margin-top:12px"><button class="btn sm" data-act="msorteio">🎲 Sortear modelo</button><button class="btn sm ghost" data-act="mlimpar">Recomeçar</button></div></div>';
+  const kit = MKIT.map(([pz, n], i) => '<div class="k"><div class="row" style="justify-content:space-between"><b>' + (i + 1) + '. ' + esc(n) + '</b><button class="btn sm main" data-mkit="' + pz + '">📋 Copiar</button></div><details><summary class="lbl" style="cursor:pointer;margin:4px 0 0">ver prompt</summary><pre>' + esc(mbuild(M, pz, i > 0)) + '</pre></details></div>').join('');
+  const right = '<div class="prompt" id="prompt"><div class="row" style="justify-content:space-between"><h2>Prompt da modelo</h2><span class="badge">' + esc(M.aspect) + '</span></div>' +
+    '<div class="row" style="margin-top:10px"><button class="chip" data-lang="en" aria-pressed="' + (S.lang === 'en') + '">Inglês (recomendado)</button><button class="chip" data-lang="pt" aria-pressed="' + (S.lang === 'pt') + '">Português</button></div>' +
+    '<pre id="mtxt">' + esc(mbuild()) + '</pre>' +
+    '<div class="row"><button class="btn main" data-act="mcopiar">📋 Copiar prompt</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir o ChatGPT ↗</a></div>' +
+    '<div class="fixed">Fixo: mulher adulta real, pele com textura de verdade, proporções reais e porcelanato claro.</div>' +
+    '<ol class="steps"><li>Copie e cole no <b>ChatGPT</b>' + (M.roupa === 'foto' ? ', junto com a <b>foto da peça</b>' : '') + '.</li><li>Gostou da modelo? Use o <b>kit de poses</b> abaixo, na mesma conversa, para ter a mesma mulher em várias fotos.</li></ol>' +
+    '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">📸 Kit de poses da mesma modelo (5 prompts)</summary><div class="kit">' + kit + '</div></details></div>';
+  return '<div class="grid"><div>' + left + '</div><div class="sticky">' + right + '</div></div>';
+}
+const mrefresh = () => { const t = $('#mtxt'); if (t) t.textContent = mbuild(); };
+
+const TABS = [['montar', '✨ Montar'], ['modelo', '💃 Modelo'], ['biblio', '🌸 Ambientes'], ['meus', '♡ Meus ambientes']];
+function render() {
+  $('#tabs').innerHTML = TABS.map(([id, l]) => '<button class="tab" data-tab="' + id + '" aria-current="' + (TAB === id) + '">' + l + '</button>').join('');
+  $('#app').innerHTML = TAB === 'montar' ? vMontar() : TAB === 'modelo' ? vModelo() : TAB === 'biblio' ? vBiblio() : vMeus();
+  $('#mob').innerHTML = TAB === 'montar' || TAB === 'modelo' ? '<button class="btn main" data-act="' + (TAB === 'modelo' ? 'mcopiar' : 'copiar') + '">📋 Copiar prompt</button><button class="btn" data-act="ver">Ver prompt ↓</button>' : '';
+  $('#mob').style.display = TAB === 'montar' || TAB === 'modelo' ? '' : 'none';
+}
+const refreshTxt = () => { const t = $('#txt'); if (t) t.textContent = build(); };
+function go(t) { TAB = t; armed = ''; render(); window.scrollTo(0, 0); }
+function surpresa() {
+  const pick = (g) => { const a = OPT[g].filter((x) => x.id); return a[Math.floor(Math.random() * a.length)].id; };
+  const some = (g, n) => OPT[g].map((x) => x.id).sort(() => Math.random() - .5).slice(0, n);
+  const e0 = ENVS[Math.floor(Math.random() * ENVS.length)]; if (e0.p) { usarNovo(e0.id); S.decor = some('decor', 1); return; } if (e0.cat === 'real') { usarReal(e0.id); return; }
+  S = { ...S, ...SEMLADOS, quadro: S.quadro === 'lados' ? 'modelo' : S.quadro, env: e0.id, estilo: pick('estilo'), paleta: pick('paleta'), piso: pick('piso'), paredes: pick('paredes'), cortina: pick('cortina'), tapete: pick('tapete'), moveis: some('moveis', 2), decor: some('decor', 2), flores: String(1 + Math.floor(Math.random() * 3)), luz: pick('luz') };
+}
+
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.tab) { go(d.tab); return; }
+  if (d.mg) { if (d.multi) { const a = new Set(M[d.mg]); a.has(d.v) ? a.delete(d.v) : a.add(d.v); M[d.mg] = [...a]; } else M[d.mg] = d.v; msave(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (d.mpre !== undefined) { M = { ...M, roupa: 'foto', ...MPRE[+d.mpre][1] }; msave(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Modelo escolhida 💃'); return; }
+  if (d.mkit) { const i = MKIT.findIndex(([p]) => p === d.mkit); copy(mbuild(M, d.mkit, i > 0)); return; }
+  if (d.g) {
+    if (d.multi) { const a = new Set(S[d.g]); a.has(d.v) ? a.delete(d.v) : a.add(d.v); S[d.g] = [...a]; } else S[d.g] = d.v;
+    save(); const y = window.scrollY; render(); window.scrollTo(0, y); return;
+  }
+  if (d.lang) { S.lang = d.lang; save(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (d.cat !== undefined) { CAT = d.cat; render(); return; }
+  if (d.novo) { usarNovo(d.novo); save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Ambiente novo 🧸'); return; }
+  if (d.real) { usarReal(d.real); save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Lugar real 📱'); return; }
+  if (d.meu) { usarMeu(d.meu); save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Quarto do seu estilo ✿'); return; }
+  if (d.copymeuestilo) { const x = { ...S }; const keep = S; usarMeu(d.copymeuestilo); const t = build(); S = keep; copy(t); return; }
+  if (d.env) { const e0 = ENVS.find((e) => e.id === d.env); if (e0?.cat === 'real') usarReal(d.env); else if (e0?.cat === 'meu') usarMeu(d.env); else if (e0?.p) usarNovo(d.env); else S = { ...S, ...SEMLADOS, env: d.env, quadro: S.quadro === 'lados' ? 'modelo' : S.quadro }; save(); go('montar'); toast('Ambiente escolhido ✿'); return; }
+  if (d.copyenv) { const keep = S; const e0 = ENVS.find((e) => e.id === d.copyenv); if (e0?.cat === 'real') usarReal(d.copyenv); else if (e0?.p) usarNovo(d.copyenv); else if (e0?.cat === 'meu') usarMeu(d.copyenv); else S = { ...S, ...SEMLADOS, env: d.copyenv, quadro: S.quadro === 'lados' ? 'modelo' : S.quadro }; const t = build(); S = keep; copy(t); return; }
+  if (d.kit) { copy(build(S, d.kit, d.kit !== kitList()[0])); return; }
+  if (d.copymeu) { copy(build({ ...DEF, ...SEMLADOS, ...store.salvos[d.copymeu].s })); return; }
+  if (d.abrir) { S = { ...DEF, ...SEMLADOS, ...store.salvos[d.abrir].s }; save(); go('montar'); return; }
+  if (d.arm) { armed = d.arm; render(); return; }
+  if (d.apagar) { await apagar(d.apagar); armed = ''; render(); toast('Excluído'); return; }
+  if (d.salvarok !== undefined) { const nome = $('#nomeAmb').value.trim() || 'Meu ambiente'; await salvar(uid(), { nome, s: { ...S }, t: Date.now() }); $('#layer').innerHTML = ''; toast('Salvo em Meus ambientes ♥'); return; }
+  if (d.fechar !== undefined) { $('#layer').innerHTML = ''; return; }
+  const a = d.act;
+  if (a === 'mcopiar') { copy(mbuild()); return; }
+  if (a === 'mlimpar') { M = { ...MDEF }; msave(); render(); toast('Recomeçando 💃'); return; }
+  if (a === 'msorteio') { const r = (g) => { const v = MOPT[g].filter((x) => x.id); return v[Math.floor(Math.random() * v.length)].id; }; M = { ...M, quadro: r('quadro'), pele: r('pele'), cor: r('cor'), textura: r('textura'), pente: r('pente'), pose: r('pose'), unhas: r('unhas') }; msave(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Modelo sorteada 🎲'); return; }
+  if (a === 'copiar') copy(build());
+  else if (a === 'ver') $('#prompt')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else if (a === 'inverter') { [S.esq, S.dir] = [S.dir, S.esq]; save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Lados trocados ⇄'); }
+  else if (a === 'sorteio') { const ids = (g) => OPT[g].map((x) => x.id).filter(Boolean); const r = (a) => a[Math.floor(Math.random() * a.length)]; const e1 = r(ids('esq').filter((x) => x !== 'cortina')); S = { ...S, esq: e1, dir: r(ids('dir').filter((x) => x !== e1 && x !== 'cortina')), fundo: r(ids('fundo')), pel: Math.random() < .5 ? [r(ids('pel'))] : [], dq: ids('dq').sort(() => Math.random() - .5).slice(0, 2), quadro: 'lados' }; save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast('Cenário sorteado 🎲'); }
+  else if (a === 'surpresa') { surpresa(); save(); render(); toast('Ambiente surpresa 🎲'); }
+  else if (a === 'limpar') { S = { ...DEF }; save(); render(); }
+  else if (a === 'salvar') {
+    const env = ENVS.find((e) => e.id === S.env) || ENVS[0];
+    $('#layer').innerHTML = '<div class="overlay"><div class="sheet" role="dialog" aria-label="Salvar ambiente"><h2>Salvar ambiente</h2><label class="f" style="margin-top:12px">Nome<input id="nomeAmb" value="' + esc(env.nome + (S.paleta ? ' · ' + find('paleta', S.paleta).pt : '')) + '"></label><div class="row" style="margin-top:14px"><button class="btn main" data-salvarok>Salvar ♡</button><button class="btn ghost" data-fechar>Cancelar</button></div></div></div>';
+    setTimeout(() => $('#nomeAmb')?.select(), 30);
+  }
+});
+document.addEventListener('change', (ev) => { const t = ev.target; if (t.dataset.sel) { S[t.dataset.sel] = t.value; save(); refreshTxt(); } else if (t.dataset.msel) { M[t.dataset.msel] = t.value; msave(); if (t.dataset.msel === 'roupa') { const y = window.scrollY; render(); window.scrollTo(0, y); } else mrefresh(); } });
+document.addEventListener('input', (ev) => {
+  const t = ev.target;
+  if (t.dataset.in) { S[t.dataset.in] = t.value; save(); refreshTxt(); }
+  else if (t.dataset.min) { M[t.dataset.min] = t.value; msave(); mrefresh(); }
+  else if (t.dataset.q !== undefined) { Q = t.value.toLowerCase(); const p = t.selectionStart; render(); const n = $('[data-q]'); n.focus(); n.setSelectionRange(p, p); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#layer').innerHTML = ''; });
+
+// guirlanda de flores desenhada (kawaii floral)
+function garland() {
+  const s = $('#garland'); const W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const cols = ['#F7B6CD', '#E7D6FA', '#C9EBD8', '#FFE7A3', '#FFFFFF', '#F4A6C1'];
+  const flower = (x, y, r, c) => '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + Math.round(rnd() * 72) + ')">' + [0, 72, 144, 216, 288].map((a) => '<ellipse rx="' + (r * .55).toFixed(1) + '" ry="' + r.toFixed(1) + '" cy="' + (-r).toFixed(1) + '" fill="' + c + '" transform="rotate(' + a + ')" opacity=".92"/>').join('') + '<circle r="' + (r * .5).toFixed(1) + '" fill="#FFE08A"/></g>';
+  const leaf = (x, y, r) => '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (r * .4).toFixed(1) + '" ry="' + r.toFixed(1) + '" fill="#BFE3CC" transform="rotate(' + Math.round(rnd() * 180) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
+  let g = '';
+  if (W > 700) {
+    const n = Math.max(6, Math.round(W / 90));
+    for (let i = 0; i < n; i++) {
+      const x = W * (0.6 + 0.4 * i / (n - 1)) + (rnd() - .5) * 30, y = 18 + rnd() * (H * 0.45);
+      g += leaf(x - 14, y + 10, 9 + rnd() * 6) + flower(x, y, 9 + rnd() * 10, cols[Math.floor(rnd() * cols.length)]);
+    }
+    for (let i = 0; i < 4; i++) g += flower(W - 20 - rnd() * 120, H - 18 - rnd() * 30, 6 + rnd() * 6, cols[Math.floor(rnd() * cols.length)]);
+  } else {
+    // celular: buquê pequeno no canto de cima, longe do texto
+    const pts = [[W - 22, 22, 12], [W - 50, 14, 8], [W - 14, 52, 7], [W - 70, 34, 6], [W - 38, 46, 9]];
+    for (const [x, y, r] of pts) g += leaf(x - 10, y + 8, r * .8) + flower(x, y, r, cols[Math.floor(rnd() * cols.length)]);
+  }
+  s.setAttribute('viewBox', '0 0 ' + W + ' ' + H); s.innerHTML = g;
+}
+const ro = new ResizeObserver(garland); ro.observe($('#garland'));
+
+render();
+initStore();
+}
+</script>
